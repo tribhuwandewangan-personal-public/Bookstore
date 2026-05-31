@@ -1,9 +1,25 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-navbar',
-  imports: [],
+  standalone: true,
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './navbar.component.html',
-  styleUrl: './navbar.component.scss',
 })
-export class NavbarComponent {}
+export class NavbarComponent {
+  readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+
+  readonly navItems = [
+    { label: 'Books', path: '/books', icon: '📚' },
+    { label: 'Authors', path: '/authors', icon: '✍️' },
+    { label: 'Categories', path: '/categories', icon: '🏷️' },
+    { label: 'Orders', path: '/orders', icon: '🛒' },
+  ];
+
+  logout() {
+    this.authService.logout();
+  }
+}

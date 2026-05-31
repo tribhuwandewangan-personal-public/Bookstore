@@ -25,7 +25,7 @@ export class ConfigService {
   get apiUrl(): string {
     if (!this._config) {
       // If used before loadConfig finishes (shouldn't happen with APP_INITIALIZER)
-      return 'https://localhost:7113/api'; // Fallback to current hardcoded value just in case
+      return 'https://localhost:52759/api'; // Fallback to current hardcoded value just in case
     }
     return this._config.apiUrl;
   }

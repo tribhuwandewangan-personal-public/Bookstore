@@ -150,3 +150,27 @@ Visit `http://localhost:4200` — you should see the default Angular page with n
 ---
 
 Tell me when it runs cleanly and paste any console errors if they appear. Then we'll build the first feature — **login page** using signal forms and DaisyUI.
+
+
+
+```
+// 1. model signal
+readonly model = signal({ field: '' });
+
+// 2. form schema
+readonly myForm = form(this.model, (schema) => {
+  required(schema.field, { message: '...' });
+});
+
+// 3. submit
+async onSubmit(event: Event) {
+  event.preventDefault();
+  if (!this.myForm().valid()) return;
+  await firstValueFrom(this.service.doSomething(this.model()));
+}
+
+// 4. error helpers
+fieldErrors() {
+  return this.myForm.field()?.errors()?.[0];
+}
+```

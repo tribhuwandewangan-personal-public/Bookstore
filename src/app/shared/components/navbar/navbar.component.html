@@ -1,1 +1,62 @@
-<p>navbar works!</p>
+<div class="navbar bg-base-100 shadow-sm border-b border-base-200 px-4">
+
+  <!-- Logo -->
+  <div class="navbar-start">
+    <a routerLink="/books" class="text-xl font-bold text-primary">
+      📚 Bookstore
+    </a>
+  </div>
+
+  <!-- Desktop nav -->
+  <div class="navbar-center hidden lg:flex">
+    <ul class="menu menu-horizontal px-1 gap-1">
+      @for (item of navItems; track item.path) {
+        <li>
+          <a
+          
+            [routerLink]="item.path"
+            routerLinkActive="active"
+            class="rounded-lg font-medium"
+          >
+            {{ item.icon }} {{ item.label }}
+          </a>
+        </li>
+      }
+    </ul>
+  </div>
+
+  <!-- Right side -->
+  <div class="navbar-end gap-2">
+    <!-- Username badge -->
+    <span class="badge badge-ghost hidden sm:flex">
+      👤 {{ authService.username() }}
+    </span>
+
+    <!-- Logout -->
+    <button class="btn btn-ghost btn-sm" (click)="logout()">
+      Logout
+    </button>
+
+    <!-- Mobile dropdown -->
+    <div class="dropdown dropdown-end lg:hidden">
+      <button tabindex="0" class="btn btn-ghost btn-square">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
+          viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <ul tabindex="0"
+        class="menu menu-sm dropdown-content mt-3 z-50 p-2 shadow bg-base-100 rounded-box w-48">
+        @for (item of navItems; track item.path) {
+          <li>
+            <a [routerLink]="item.path" routerLinkActive="active">
+              {{ item.icon }} {{ item.label }}
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+
+</div>

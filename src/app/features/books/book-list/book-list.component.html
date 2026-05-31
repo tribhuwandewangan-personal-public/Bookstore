@@ -1,1 +1,9 @@
-<p>book-list works!</p>
+<div class="container mx-auto">
+  <app-ag-grid-table
+    title="Books"
+    endpoint="books"
+    [columnDefs]="columnDefs"
+    height="600px"
+    [pageSize]="20"
+  />
+</div>

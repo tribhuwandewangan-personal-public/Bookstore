@@ -1,12 +1,21 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { NavbarComponent } from './shared/components/navbar/navbar.component';
+import { AuthService } from './core/services/auth.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.scss'
+  standalone: true,
+  imports: [RouterOutlet, NavbarComponent],
+  template: `
+    @if (authService.isLoggedIn()) {
+      <app-navbar />
+    }
+    <main class="p-4">
+      <router-outlet />
+    </main>
+  `,
 })
 export class App {
-  protected readonly title = signal('Bookstore');
+  readonly authService = inject(AuthService);
 }

@@ -1,1 +1,30 @@
-<p>ag-grid-table works!</p>
+<div class="w-full">
+      <!-- Toolbar -->
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-semibold">{{ title() }}</h2>
+        <div class="flex gap-2">
+          <button class="btn btn-sm btn-ghost" (click)="refresh()">
+            🔄 Refresh
+          </button>
+          @if (showAdd()) {
+            <button class="btn btn-sm btn-primary" (click)="addClicked.emit()">
+              + Add
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Grid -->
+      <ag-grid-angular
+        [theme]="theme"
+        [style.height]="height()"
+        [columnDefs]="columnDefs()"
+        [rowModelType]="'infinite'"
+        [datasource]="datasource"
+        [pagination]="true"
+        [paginationPageSize]="pageSize()"
+        [cacheBlockSize]="pageSize()"
+        [defaultColDef]="defaultColDef"
+        (gridReady)="onGridReady($event)"
+      />
+    </div>
