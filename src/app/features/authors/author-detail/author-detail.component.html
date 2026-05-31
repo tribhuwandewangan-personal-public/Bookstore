@@ -1,0 +1,145 @@
+<div class="min-h-screen bg-base-200/50 p-4 md:p-8">
+  <div class="max-w-5xl mx-auto">
+    
+    <!-- Header Section -->
+    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+      <div>
+        <div class="text-sm breadcrumbs mb-1">
+          <ul>
+            <li><a (click)="goBack()" class="cursor-pointer text-primary hover:underline">Authors</a></li>
+            <li>{{ isEditing() ? 'Edit' : 'New' }}</li>
+          </ul>
+        </div>
+        <h1 class="text-4xl font-black tracking-tight">
+          {{ isEditing() ? 'Author Details' : 'New Author' }}
+        </h1>
+      </div>
+
+      <div class="flex gap-2">
+        <button class="btn btn-ghost" (click)="goBack()">Cancel</button>
+        <button 
+          form="authorForm"
+          type="submit" 
+          class="btn btn-primary px-8 shadow-lg shadow-primary/20" 
+          [disabled]="isSaving() || !authorForm().valid()"
+        >
+          @if (isSaving()) {
+            <span class="loading loading-spinner loading-sm"></span>
+          }
+          {{ isEditing() ? 'Save Changes' : 'Create Author' }}
+        </button>
+      </div>
+    </header>
+
+    @if (authorResource.isLoading()) {
+      <div class="flex flex-col items-center justify-center h-64 gap-4">
+        <span class="loading loading-infinity loading-lg text-primary"></span>
+        <p class="text-base-content/50 animate-pulse">Fetching author details...</p>
+      </div>
+    } @else {
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Main Form Area -->
+        <div class="lg:col-span-2 space-y-6">
+          <form id="authorForm" (submit)="onSubmit($event)" novalidate class="card bg-base-100 shadow-sm border border-base-300">
+            <div class="card-body gap-6">
+              
+              <section>
+                <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+                  <span class="w-1 h-6 bg-primary rounded-full"></span>
+                  General Information
+                </h2>
+                
+                <div class="grid gap-6">
+                  <div class="form-control">
+                    <label class="label">
+                      <span class="label-text font-bold">Author Name</span>
+                    </label>
+                    <input
+                      type="text"
+                      class="input input-bordered input-lg w-full focus:input-primary transition-all"
+                      [class.input-error]="nameErrors()"
+                      placeholder="e.g. J.K. Rowling"
+                      [value]="authorModel().name"
+                      (input)="authorModel.update(m => ({ ...m, name: $any($event.target).value }))"
+                    />
+                    @if (nameErrors(); as err) {
+                      <label class="label"><span class="label-text-alt text-error font-medium">{{ err.message }}</span></label>
+                    }
+                  </div>
+
+                  <div class="form-control">
+                    <label class="label">
+                      <span class="label-text font-bold">Biography</span>
+                    </label>
+                    <textarea
+                      class="textarea textarea-bordered textarea-lg w-full h-48 focus:textarea-primary transition-all"
+                      placeholder="Tell us about the author..."
+                      [value]="authorModel().bio"
+                      (input)="authorModel.update(m => ({ ...m, bio: $any($event.target).value }))"
+                    ></textarea>
+                  </div>
+                </div>
+              </section>
+
+              @if (errorMessage()) {
+                <div class="alert alert-error">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                  <span>{{ errorMessage() }}</span>
+                </div>
+              }
+
+            </div>
+          </form>
+        </div>
+
+        <!-- Sidebar / Meta Info -->
+        <aside class="space-y-6">
+          
+          <div class="card bg-base-100 shadow-sm border border-base-300">
+            <div class="card-body">
+              <h3 class="font-bold text-sm uppercase tracking-wider text-base-content/50 mb-2">Metadata</h3>
+              
+              <div class="space-y-4">
+                @if (isEditing()) {
+                  <div class="flex flex-col">
+                    <span class="text-xs font-semibold text-base-content/40 text-nowrap">JOINED ON</span>
+                    <span class="font-medium text-sm mt-1">
+                      {{ authorResource.value()?.createdAt | date:'longDate' }}
+                    </span>
+                  </div>
+                  
+                  <div class="flex flex-col border-t border-base-200 pt-4">
+                    <span class="text-xs font-semibold text-base-content/40">ID</span>
+                    <span class="badge badge-neutral mt-1 font-mono">#{{ id() }}</span>
+                  </div>
+                } @else {
+                  <div class="p-4 bg-primary/5 rounded-xl border border-primary/20">
+                    <p class="text-xs text-primary font-medium leading-relaxed">
+                      You are adding a new author to the catalog. Ensure the bio captures their significant works.
+                    </p>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Help/Guidance -->
+          <div class="card bg-neutral text-neutral-content shadow-xl">
+            <div class="card-body p-6">
+              <div class="flex items-center gap-3 mb-2">
+                <div class="p-2 bg-neutral-focus rounded-lg text-primary">✍️</div>
+                <h3 class="font-bold">Content Tip</h3>
+              </div>
+              <p class="text-xs opacity-80 leading-relaxed">
+                Biographies help customers connect with creators. Aim for 2-3 concise paragraphs about their background and style.
+              </p>
+            </div>
+          </div>
+
+        </aside>
+
+      </div>
+    }
+  </div>
+</div>

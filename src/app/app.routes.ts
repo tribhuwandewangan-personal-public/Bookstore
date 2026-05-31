@@ -27,10 +27,22 @@ export const routes: Routes = [
       import('./features/authors/author-list/author-list.component').then(m => m.AuthorListComponent),
   },
   {
+    path: 'authors/:id',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/authors/author-detail/author-detail.component').then(m => m.AuthorDetailComponent),
+  },
+  {
     path: 'categories',
     canActivate: [authGuard],
     loadComponent: () =>
       import('./features/categories/category-list/category-list.component').then(m => m.CategoryListComponent),
+  },
+  {
+    path: 'categories/:id',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/categories/category-detail/category-detail.component').then(m => m.CategoryDetailComponent),
   },
   {
     path: 'orders',
