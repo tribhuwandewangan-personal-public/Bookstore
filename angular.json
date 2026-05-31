@@ -34,6 +34,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "**/*",
+                "input": "assets",
+                "output": "assets"
               }
             ],
             "styles": [
@@ -73,7 +78,8 @@
               "buildTarget": "Bookstore:build:production"
             },
             "development": {
-              "buildTarget": "Bookstore:build:development"
+              "buildTarget": "Bookstore:build:development",
+              "ssl": true
             }
           },
           "defaultConfiguration": "development"

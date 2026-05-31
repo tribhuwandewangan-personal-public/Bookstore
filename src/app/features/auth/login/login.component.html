@@ -1,1 +1,87 @@
-<p>login works!</p>
+<div class="min-h-screen bg-base-200 flex items-center justify-center p-4">
+  <div class="card w-full max-w-md bg-base-100 shadow-xl">
+    <div class="card-body">
+
+      <!-- Header -->
+      <div class="text-center mb-6">
+        <h1 class="text-3xl font-bold text-primary">📚 Bookstore</h1>
+        <p class="text-base-content/60 mt-1">
+          {{ isRegisterMode() ? 'Create your account' : 'Welcome back' }}
+        </p>
+      </div>
+
+      <!-- Success -->
+      @if (successMessage()) {
+        <div class="alert alert-success mb-4">
+          <span>{{ successMessage() }}</span>
+        </div>
+      }
+
+      <!-- Error -->
+      @if (errorMessage()) {
+        <div class="alert alert-error mb-4">
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <!-- Form -->
+      <form (submit)="onSubmit($event)" novalidate>
+
+        <!-- Email -->
+        <div class="fieldset mb-4">
+          <label class="fieldset-legend">Email</label>
+          <input
+            type="email"
+            placeholder="you@example.com"
+            class="input input-bordered w-full"
+            [class.input-error]="usernameErrors()"
+            [value]="loginModel().username"
+            (input)="loginModel.update(m => ({ ...m, username: $any($event.target).value }))"
+          />
+          @if (usernameErrors(); as error) {
+            <p class="text-error text-sm mt-1">{{ error.message }}</p>
+          }
+        </div>
+
+        <!-- Password -->
+        <div class="fieldset mb-6">
+          <label class="fieldset-legend">Password</label>
+          <input
+            type="password"
+            placeholder="••••••"
+            class="input input-bordered w-full"
+            [class.input-error]="passwordErrors()"
+            [value]="loginModel().password"
+            (input)="loginModel.update(m => ({ ...m, password: $any($event.target).value }))"
+          />
+          @if (passwordErrors(); as error) {
+            <p class="text-error text-sm mt-1">{{ error.message }}</p>
+          }
+        </div>
+
+        <!-- Submit -->
+        <button
+          type="submit"
+          class="btn btn-primary w-full"
+          [disabled]="isLoading()"
+        >
+          @if (isLoading()) {
+            <span class="loading loading-spinner loading-sm"></span>
+          } @else {
+            {{ isRegisterMode() ? 'Create Account' : 'Sign In' }}
+          }
+        </button>
+
+      </form>
+
+      <div class="divider">or</div>
+
+      <button class="btn btn-ghost w-full" (click)="toggleMode()">
+        {{ isRegisterMode()
+          ? 'Already have an account? Sign in'
+          : "Don't have an account? Register" }}
+      </button>
+
+    </div>
+  </div>
+</div>
