@@ -1,12 +1,4 @@
-import {
-  Component,
-  effect,
-  inject,
-  input,
-  OnInit,
-  output,
-  signal,
-} from '@angular/core';
+import { Component, effect, inject, input, OnInit, output, signal } from '@angular/core';
 import { AgGridAngular } from 'ag-grid-angular';
 import {
   ColDef,
@@ -52,7 +44,7 @@ export class AgGridTableComponent implements OnInit {
   readonly rowClicked = output<any>();
 
   // state
-  private gridApi = signal<GridApi | null>(null);
+  public gridApi = signal<GridApi | null>(null);
 
   readonly defaultColDef: ColDef = {
     sortable: true,
@@ -71,17 +63,15 @@ export class AgGridTableComponent implements OnInit {
           startRow: params.startRow,
           endRow: params.endRow,
           filterModel: params.filterModel ?? {},
-          sortModel: params.sortModel?.map(s => ({
-            colId: s.colId,
-            sort: s.sort as 'asc' | 'desc',
-          })) ?? [],
+          sortModel:
+            params.sortModel?.map((s) => ({
+              colId: s.colId,
+              sort: s.sort as 'asc' | 'desc',
+            })) ?? [],
         };
 
         this.http
-          .post<AgGridResponse<any>>(
-            `${this.baseUrl}/${this.endpoint()}/query`,
-            request
-          )
+          .post<AgGridResponse<any>>(`${this.baseUrl}/${this.endpoint()}/query`, request)
           .subscribe({
             next: (res) => params.successCallback(res.rowData, res.rowCount),
             error: () => params.failCallback(),
@@ -95,6 +85,16 @@ export class AgGridTableComponent implements OnInit {
   }
 
   refresh() {
-    this.gridApi()?.purgeInfiniteCache();
+    const api = this.gridApi();
+    console.log('refresh called, api:', api);
+    if (!api) return;
+
+    try {
+      api.purgeInfiniteCache();
+      console.log('purgeInfiniteCache called');
+    } catch (e) {
+      console.log('purge failed, trying refreshCells', e);
+      api.refreshCells({ force: true });
+    }
   }
 }

@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ColDef } from 'ag-grid-community';
 import { AgGridTableComponent } from '../../../shared/components/ag-grid-table/ag-grid-table.component';
@@ -10,7 +10,7 @@ import { AgGridTableComponent } from '../../../shared/components/ag-grid-table/a
   templateUrl: './book-list.component.html',
 })
 export class BookListComponent {
-  private readonly router = new Router();
+  private readonly router = inject(Router);
 
   readonly columnDefs: ColDef[] = [
     { field: 'id', headerName: 'ID', maxWidth: 80 },

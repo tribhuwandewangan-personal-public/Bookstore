@@ -1,1 +1,72 @@
-<p>author-list works!</p>
+<div class="container mx-auto">
+
+  <!-- AG Grid -->
+  <app-ag-grid-table
+    title="Authors"
+    endpoint="authors"
+    [columnDefs]="columnDefs"
+    height="600px"
+    [showAdd]="true"
+    (addClicked)="openAdd()"
+  />
+
+  <!-- Create / Edit Dialog -->
+  <app-dialog
+    [isOpen]="isDialogOpen()"
+    [title]="isEditing() ? 'Edit Author' : 'Add Author'"
+    (closed)="closeDialog()"
+  >
+    <form (submit)="onSubmit($event)" novalidate>
+
+      <!-- Error -->
+      @if (errorMessage()) {
+        <div class="alert alert-error mb-4">
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <!-- Name -->
+      <div class="fieldset mb-4">
+        <label class="fieldset-legend">Name</label>
+        <input
+          type="text"
+          class="input input-bordered w-full"
+          [class.input-error]="nameErrors()"
+          placeholder="Author name"
+          [value]="authorModel().name"
+          (input)="authorModel.update(m => ({ ...m, name: $any($event.target).value }))"
+        />
+        @if (nameErrors(); as err) {
+          <p class="text-error text-sm mt-1">{{ err.message }}</p>
+        }
+      </div>
+
+      <!-- Bio -->
+      <div class="fieldset mb-6">
+        <label class="fieldset-legend">Bio</label>
+        <textarea
+          class="textarea textarea-bordered w-full"
+          rows="4"
+          placeholder="Short biography..."
+          [value]="authorModel().bio"
+          (input)="authorModel.update(m => ({ ...m, bio: $any($event.target).value }))"
+        ></textarea>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex justify-end gap-2">
+        <button type="button" class="btn btn-ghost" (click)="closeDialog()">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="isSaving()">
+          @if (isSaving()) {
+            <span class="loading loading-spinner loading-sm"></span>
+          }
+          {{ isEditing() ? 'Save Changes' : 'Add Author' }}
+        </button>
+      </div>
+
+    </form>
+  </app-dialog>
+
+</div>

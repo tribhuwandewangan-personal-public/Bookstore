@@ -1,1 +1,171 @@
-<p>book-detail works!</p>
+<div class="container mx-auto max-w-4xl">
+
+  <!-- Back button -->
+  <button class="btn btn-ghost btn-sm mb-4" (click)="goBack()">
+    ← Back to Books
+  </button>
+
+  <!-- Loading -->
+  @if (book.isLoading()) {
+    <div class="flex justify-center items-center h-64">
+      <span class="loading loading-spinner loading-lg text-primary"></span>
+    </div>
+  }
+
+  <!-- Error -->
+  @if (book.error()) {
+    <div class="alert alert-error">
+      <span>Failed to load book. Please try again.</span>
+    </div>
+  }
+
+  <!-- Content -->
+  @if (book.value(); as b) {
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+      <!-- Left — main info -->
+      <div class="lg:col-span-2 flex flex-col gap-4">
+
+        <!-- Title card -->
+        <div class="card bg-base-100 shadow">
+          <div class="card-body">
+            <h1 class="card-title text-2xl">{{ b.title }}</h1>
+
+            <div class="flex flex-wrap gap-2 mt-1">
+              <div class="badge badge-primary">{{ b.category?.name }}</div>
+              <div class="badge badge-ghost">{{ b.author?.name }}</div>
+            </div>
+
+            <p class="text-base-content/70 mt-3 leading-relaxed">
+              {{ b.description }}
+            </p>
+
+            <!-- Rating -->
+            <div class="flex items-center gap-2 mt-3">
+              <div class="rating rating-sm">
+                @for (filled of stars(b.averageRating); track $index) {
+                  <input
+                    type="radio"
+                    class="mask mask-star-2"
+                    [class.bg-warning]="filled"
+                    [class.bg-base-300]="!filled"
+                    disabled
+                  />
+                }
+              </div>
+              <span class="text-sm text-base-content/60">
+                {{ b.averageRating | number:'1.1-1' }}
+                ({{ b.reviewCount }} reviews)
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reviews -->
+        <div class="card bg-base-100 shadow">
+          <div class="card-body">
+            <h2 class="card-title text-lg mb-3">Reviews</h2>
+
+            @if (b.reviews.length === 0) {
+              <p class="text-base-content/50 text-sm">No reviews yet.</p>
+            }
+
+            @for (review of b.reviews; track review.id) {
+              <div class="border-b border-base-200 pb-4 mb-4 last:border-0 last:mb-0">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-medium text-sm">{{ review.username }}</span>
+                  <span class="text-xs text-base-content/50">
+                    {{ review.createdAt | date:'mediumDate' }}
+                  </span>
+                </div>
+
+                <!-- Stars -->
+                <div class="rating rating-xs mb-2">
+                  @for (filled of stars(review.rating); track $index) {
+                    <input
+                      type="radio"
+                      class="mask mask-star-2"
+                      [class.bg-warning]="filled"
+                      [class.bg-base-300]="!filled"
+                      disabled
+                    />
+                  }
+                </div>
+
+                <p class="text-sm text-base-content/70">{{ review.comment }}</p>
+              </div>
+            }
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right — sidebar -->
+      <div class="flex flex-col gap-4">
+
+        <!-- Price card -->
+        <div class="card bg-primary text-primary-content shadow">
+          <div class="card-body">
+            <p class="text-sm opacity-80">Price</p>
+            <p class="text-4xl font-bold">{{ b.price | currency }}</p>
+
+            <div class="mt-2">
+              @if (b.stock > 0) {
+                <div class="badge badge-success gap-1">
+                  ✓ In Stock ({{ b.stock }} left)
+                </div>
+              } @else {
+                <div class="badge badge-error">Out of Stock</div>
+              }
+            </div>
+
+            <button
+              class="btn btn-secondary mt-4 w-full"
+              [disabled]="b.stock === 0"
+            >
+              🛒 Add to Order
+            </button>
+          </div>
+        </div>
+
+        <!-- Author card -->
+        <div class="card bg-base-100 shadow">
+          <div class="card-body">
+            <h3 class="font-semibold mb-2">About the Author</h3>
+            <p class="font-medium">{{ b.author?.name }}</p>
+            <p class="text-sm text-base-content/60 mt-1">{{ b.author?.bio }}</p>
+            <a
+              [routerLink]="['/authors']"
+              class="btn btn-ghost btn-xs mt-2 self-start"
+            >
+              More by this author →
+            </a>
+          </div>
+        </div>
+
+        <!-- Meta card -->
+        <div class="card bg-base-100 shadow">
+          <div class="card-body">
+            <h3 class="font-semibold mb-2">Details</h3>
+            <div class="flex flex-col gap-2 text-sm">
+              <div class="flex justify-between">
+                <span class="text-base-content/60">Category</span>
+                <span>{{ b.category?.name }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-base-content/60">Added</span>
+                <span>{{ b.createdAt | date:'mediumDate' }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-base-content/60">Book ID</span>
+                <span># {{ b.id }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  }
+
+</div>
