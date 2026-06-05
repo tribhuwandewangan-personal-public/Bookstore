@@ -1,4 +1,13 @@
-import { Component, effect, inject, input, OnInit, output, signal } from '@angular/core';
+import {
+  Component,
+  effect,
+  inject,
+  input,
+  OnInit,
+  output,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { AgGridAngular } from 'ag-grid-angular';
 import {
   ColDef,
@@ -20,6 +29,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
   selector: 'app-ag-grid-table',
   standalone: true,
   imports: [AgGridAngular],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './ag-grid-table.component.html',
 })
 export class AgGridTableComponent implements OnInit {

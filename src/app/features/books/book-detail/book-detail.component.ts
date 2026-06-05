@@ -1,4 +1,12 @@
-import { Component, computed, inject, input, signal, effect } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  signal,
+  effect,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { httpResource } from '@angular/common/http';
 import { form, required, minLength } from '@angular/forms/signals';
@@ -14,6 +22,7 @@ import { CommonModule } from '@angular/common';
   selector: 'app-book-detail',
   standalone: true,
   imports: [RouterLink, CommonModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './book-detail.component.html',
 })
 export class BookDetailComponent {
@@ -34,12 +43,10 @@ export class BookDetailComponent {
     return id !== 'new' ? `${this.configService.apiUrl}/books/${id}` : undefined;
   });
 
-  readonly authorsResource = httpResource<Author[]>(() => 
-    `${this.configService.apiUrl}/authors`
-  );
+  readonly authorsResource = httpResource<Author[]>(() => `${this.configService.apiUrl}/authors`);
 
-  readonly categoriesResource = httpResource<Category[]>(() => 
-    `${this.configService.apiUrl}/categories`
+  readonly categoriesResource = httpResource<Category[]>(
+    () => `${this.configService.apiUrl}/categories`,
   );
 
   // Form state
@@ -105,7 +112,7 @@ export class BookDetailComponent {
   }
 
   toggleEdit() {
-    this.isEditing.update(v => !v);
+    this.isEditing.update((v) => !v);
   }
 
   stars(rating: number) {

@@ -1,12 +1,15 @@
 <div class="min-h-screen bg-base-200/50 p-4 md:p-8">
   <div class="max-w-5xl mx-auto">
-    
     <!-- Header Section -->
     <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
       <div>
         <div class="text-sm breadcrumbs mb-1">
           <ul>
-            <li><a (click)="goBack()" class="cursor-pointer text-primary hover:underline">Categories</a></li>
+            <li>
+              <a (click)="goBack()" class="cursor-pointer text-primary hover:underline"
+                >Categories</a
+              >
+            </li>
             <li>{{ isEditing() ? 'Edit' : 'New' }}</li>
           </ul>
         </div>
@@ -17,10 +20,10 @@
 
       <div class="flex gap-2">
         <button class="btn btn-ghost" (click)="goBack()">Cancel</button>
-        <button 
+        <button
           form="categoryForm"
-          type="submit" 
-          class="btn btn-primary px-8 shadow-lg shadow-primary/20" 
+          type="submit"
+          class="btn btn-primary px-8 shadow-lg shadow-primary/20"
           [disabled]="isSaving() || !categoryForm().valid()"
         >
           @if (isSaving()) {
@@ -38,18 +41,21 @@
       </div>
     } @else {
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
         <!-- Main Form Area -->
         <div class="lg:col-span-2 space-y-6">
-          <form id="categoryForm" (submit)="onSubmit($event)" novalidate class="card bg-base-100 shadow-sm border border-base-300">
+          <form
+            id="categoryForm"
+            (submit)="onSubmit($event)"
+            novalidate
+            class="card bg-base-100 shadow-sm border border-base-300"
+          >
             <div class="card-body gap-6">
-              
               <section>
                 <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
                   <span class="w-1 h-6 bg-primary rounded-full"></span>
                   General Information
                 </h2>
-                
+
                 <div class="grid gap-6">
                   <div class="form-control">
                     <label class="label">
@@ -61,10 +67,16 @@
                       [class.input-error]="nameErrors()"
                       placeholder="e.g. Science Fiction"
                       [value]="categoryModel().name"
-                      (input)="categoryModel.update(m => ({ ...m, name: $any($event.target).value }))"
+                      (input)="
+                        categoryModel.update((m) => ({ ...m, name: $any($event.target).value }))
+                      "
                     />
                     @if (nameErrors(); as err) {
-                      <label class="label"><span class="label-text-alt text-error font-medium">{{ err.message }}</span></label>
+                      <label class="label"
+                        ><span class="label-text-alt text-error font-medium">{{
+                          err.message
+                        }}</span></label
+                      >
                     }
                   </div>
 
@@ -76,7 +88,12 @@
                       class="textarea textarea-bordered textarea-lg w-full h-40 focus:textarea-primary transition-all"
                       placeholder="What kind of books belong in this category?"
                       [value]="categoryModel().description"
-                      (input)="categoryModel.update(m => ({ ...m, description: $any($event.target).value }))"
+                      (input)="
+                        categoryModel.update((m) => ({
+                          ...m,
+                          description: $any($event.target).value,
+                        }))
+                      "
                     ></textarea>
                   </div>
                 </div>
@@ -84,22 +101,34 @@
 
               @if (errorMessage()) {
                 <div class="alert alert-error">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="stroke-current shrink-0 h-6 w-6"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
                   <span>{{ errorMessage() }}</span>
                 </div>
               }
-
             </div>
           </form>
         </div>
 
         <!-- Sidebar / Meta Info -->
         <aside class="space-y-6">
-          
           <div class="card bg-base-100 shadow-sm border border-base-300">
             <div class="card-body">
-              <h3 class="font-bold text-sm uppercase tracking-wider text-base-content/50 mb-2">Metadata</h3>
-              
+              <h3 class="font-bold text-sm uppercase tracking-wider text-base-content/50 mb-2">
+                Metadata
+              </h3>
+
               <div class="space-y-4">
                 <div class="flex flex-col">
                   <span class="text-xs font-semibold text-base-content/40">VISIBILITY</span>
@@ -108,12 +137,17 @@
 
                 @if (isEditing()) {
                   <div class="flex flex-col border-t border-base-200 pt-4">
-                    <span class="text-xs font-semibold text-base-content/40 text-nowrap">CREATED ON</span>
+                    <span class="text-xs font-semibold text-base-content/40 text-nowrap"
+                      >CREATED ON</span
+                    >
                     <span class="font-medium text-sm mt-1">
-                      {{ categoryResource.value()?.createdAt | date:'longDate' }}
+                      {{
+                        $safeNavigationMigration(categoryResource.value()?.createdAt)
+                          | date: 'longDate'
+                      }}
                     </span>
                   </div>
-                  
+
                   <div class="flex flex-col border-t border-base-200 pt-4">
                     <span class="text-xs font-semibold text-base-content/40">ID</span>
                     <span class="badge badge-neutral mt-1 font-mono">#{{ id() }}</span>
@@ -121,7 +155,8 @@
                 } @else {
                   <div class="p-4 bg-primary/5 rounded-xl border border-primary/20">
                     <p class="text-xs text-primary font-medium leading-relaxed">
-                      You are creating a new top-level category. It will appear in filters immediately.
+                      You are creating a new top-level category. It will appear in filters
+                      immediately.
                     </p>
                   </div>
                 }
@@ -137,13 +172,12 @@
                 <h3 class="font-bold">Organization Tip</h3>
               </div>
               <p class="text-xs opacity-80 leading-relaxed">
-                Consistent naming (e.g., using "Science" vs "Sci-Fi") helps keep your bookstore catalog searchable and professional.
+                Consistent naming (e.g., using "Science" vs "Sci-Fi") helps keep your bookstore
+                catalog searchable and professional.
               </p>
             </div>
           </div>
-
         </aside>
-
       </div>
     }
   </div>

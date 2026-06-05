@@ -1,4 +1,4 @@
-import { Component, inject, viewChild } from '@angular/core';
+import { Component, inject, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { ColDef } from 'ag-grid-community';
 import { firstValueFrom } from 'rxjs';
@@ -9,6 +9,7 @@ import { ApiService } from '../../../core/services/api.service';
   selector: 'app-book-list',
   standalone: true,
   imports: [AgGridTableComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './book-list.component.html',
 })
 export class BookListComponent {
@@ -24,14 +25,14 @@ export class BookListComponent {
     {
       field: 'price',
       headerName: 'Price',
-      valueFormatter: p => `$${p.value?.toFixed(2)}`,
+      valueFormatter: (p) => `$${p.value?.toFixed(2)}`,
       filter: 'agNumberColumnFilter',
     },
     {
       field: 'stock',
       headerName: 'Stock',
       filter: 'agNumberColumnFilter',
-      cellClass: p => p.value < 5 ? 'text-error font-bold' : '',
+      cellClass: (p) => (p.value < 5 ? 'text-error font-bold' : ''),
     },
     {
       headerName: 'Actions',

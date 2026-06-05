@@ -1,4 +1,12 @@
-import { Component, computed, inject, input, signal, effect } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  signal,
+  effect,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { httpResource } from '@angular/common/http';
 import { form, required, minLength } from '@angular/forms/signals';
@@ -12,6 +20,7 @@ import { CommonModule } from '@angular/common';
   selector: 'app-author-detail',
   standalone: true,
   imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './author-detail.component.html',
 })
 export class AuthorDetailComponent {
@@ -72,13 +81,9 @@ export class AuthorDetailComponent {
 
     try {
       if (this.isEditing()) {
-        await firstValueFrom(
-          this.apiService.put('authors', Number(this.id()), payload)
-        );
+        await firstValueFrom(this.apiService.put('authors', Number(this.id()), payload));
       } else {
-        await firstValueFrom(
-          this.apiService.post('authors', payload)
-        );
+        await firstValueFrom(this.apiService.post('authors', payload));
       }
       this.router.navigate(['/authors']);
     } catch (err: any) {

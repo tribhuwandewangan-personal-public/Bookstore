@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { form, required, email, minLength } from '@angular/forms/signals';
@@ -8,6 +8,7 @@ import { firstValueFrom } from 'rxjs';
   selector: 'app-login',
   standalone: true,
   imports: [],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './login.component.html',
 })
 export class LoginComponent {
@@ -55,16 +56,14 @@ export class LoginComponent {
         await this.router.navigate(['/books']);
       }
     } catch (err: any) {
-      this.errorMessage.set(
-        err?.error?.message ?? 'Something went wrong. Please try again.'
-      );
+      this.errorMessage.set(err?.error?.message ?? 'Something went wrong. Please try again.');
     } finally {
       this.isLoading.set(false);
     }
   }
 
   toggleMode() {
-    this.isRegisterMode.update(v => !v);
+    this.isRegisterMode.update((v) => !v);
     this.errorMessage.set(null);
     this.successMessage.set(null);
     this.loginModel.set({ username: '', password: '' });

@@ -1,4 +1,12 @@
-import { Component, computed, inject, input, signal, effect } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  signal,
+  effect,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { httpResource } from '@angular/common/http';
 import { form, required, minLength } from '@angular/forms/signals';
@@ -12,6 +20,7 @@ import { CommonModule } from '@angular/common';
   selector: 'app-category-detail',
   standalone: true,
   imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './category-detail.component.html',
 })
 export class CategoryDetailComponent {
@@ -72,13 +81,9 @@ export class CategoryDetailComponent {
 
     try {
       if (this.isEditing()) {
-        await firstValueFrom(
-          this.apiService.put('categories', Number(this.id()), payload)
-        );
+        await firstValueFrom(this.apiService.put('categories', Number(this.id()), payload));
       } else {
-        await firstValueFrom(
-          this.apiService.post('categories', payload)
-        );
+        await firstValueFrom(this.apiService.post('categories', payload));
       }
       this.router.navigate(['/categories']);
     } catch (err: any) {
