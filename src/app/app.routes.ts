@@ -15,6 +15,12 @@ export const routes: Routes = [
       import('./features/books/book-list/book-list.component').then(m => m.BookListComponent),
   },
   {
+    path: 'books/new',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/books/book-detail/book-detail.component').then(m => m.BookDetailComponent),
+  },
+  {
     path: 'books/:id',
     canActivate: [authGuard],
     loadComponent: () =>

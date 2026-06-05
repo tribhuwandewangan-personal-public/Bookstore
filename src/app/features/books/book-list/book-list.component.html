@@ -4,6 +4,7 @@
     endpoint="books"
     [columnDefs]="columnDefs"
     height="600px"
-    [pageSize]="20"
+    [showAdd]="true"
+    (addClicked)="openAdd()"
   />
 </div>

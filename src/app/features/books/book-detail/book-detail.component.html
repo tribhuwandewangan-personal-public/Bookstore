@@ -1,171 +1,293 @@
-<div class="container mx-auto max-w-4xl">
+<div class="min-h-screen bg-base-200/50 p-4 md:p-8">
+  <div class="max-w-6xl mx-auto">
 
-  <!-- Back button -->
-  <button class="btn btn-ghost btn-sm mb-4" (click)="goBack()">
-    ← Back to Books
-  </button>
-
-  <!-- Loading -->
-  @if (book.isLoading()) {
-    <div class="flex justify-center items-center h-64">
-      <span class="loading loading-spinner loading-lg text-primary"></span>
-    </div>
-  }
-
-  <!-- Error -->
-  @if (book.error()) {
-    <div class="alert alert-error">
-      <span>Failed to load book. Please try again.</span>
-    </div>
-  }
-
-  <!-- Content -->
-  @if (book.value(); as b) {
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-      <!-- Left — main info -->
-      <div class="lg:col-span-2 flex flex-col gap-4">
-
-        <!-- Title card -->
-        <div class="card bg-base-100 shadow">
-          <div class="card-body">
-            <h1 class="card-title text-2xl">{{ b.title }}</h1>
-
-            <div class="flex flex-wrap gap-2 mt-1">
-              <div class="badge badge-primary">{{ b.category?.name }}</div>
-              <div class="badge badge-ghost">{{ b.author?.name }}</div>
-            </div>
-
-            <p class="text-base-content/70 mt-3 leading-relaxed">
-              {{ b.description }}
-            </p>
-
-            <!-- Rating -->
-            <div class="flex items-center gap-2 mt-3">
-              <div class="rating rating-sm">
-                @for (filled of stars(b.averageRating); track $index) {
-                  <input
-                    type="radio"
-                    class="mask mask-star-2"
-                    [class.bg-warning]="filled"
-                    [class.bg-base-300]="!filled"
-                    disabled
-                  />
-                }
-              </div>
-              <span class="text-sm text-base-content/60">
-                {{ b.averageRating | number:'1.1-1' }}
-                ({{ b.reviewCount }} reviews)
-              </span>
-            </div>
-          </div>
+    <!-- Header Section -->
+    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+      <div>
+        <div class="text-sm breadcrumbs mb-1">
+          <ul>
+            <li><a (click)="goBack()" class="cursor-pointer text-primary hover:underline">Books</a></li>
+            <li>{{ isNew() ? 'New Book' : (isEditing() ? 'Edit' : 'View') }}</li>
+          </ul>
         </div>
+        <h1 class="text-4xl font-black tracking-tight">
+          {{ isNew() ? 'Add New Book' : (isEditing() ? 'Edit Book' : bookResource.value()?.title) }}
+        </h1>
+      </div>
 
-        <!-- Reviews -->
-        <div class="card bg-base-100 shadow">
-          <div class="card-body">
-            <h2 class="card-title text-lg mb-3">Reviews</h2>
-
-            @if (b.reviews.length === 0) {
-              <p class="text-base-content/50 text-sm">No reviews yet.</p>
+      <div class="flex gap-2">
+        <button class="btn btn-ghost" (click)="isEditing() ? toggleEdit() : goBack()">
+          {{ isEditing() ? 'Cancel' : (isNew() ? 'Cancel' : 'Back') }}
+        </button>
+        
+        @if (!showForm()) {
+          <button class="btn btn-primary shadow-lg shadow-primary/20 px-8" (click)="toggleEdit()">
+            ✏️ Edit Book
+          </button>
+        } @else {
+          <button 
+            form="bookForm"
+            type="submit" 
+            class="btn btn-primary px-8 shadow-lg shadow-primary/20" 
+            [disabled]="isSaving() || !bookForm().valid()"
+          >
+            @if (isSaving()) {
+              <span class="loading loading-spinner loading-sm"></span>
             }
+            {{ isNew() ? 'Create Book' : 'Save Changes' }}
+          </button>
+        }
+      </div>
+    </header>
 
-            @for (review of b.reviews; track review.id) {
-              <div class="border-b border-base-200 pb-4 mb-4 last:border-0 last:mb-0">
-                <div class="flex items-center justify-between mb-1">
-                  <span class="font-medium text-sm">{{ review.username }}</span>
-                  <span class="text-xs text-base-content/50">
-                    {{ review.createdAt | date:'mediumDate' }}
-                  </span>
+    @if (bookResource.isLoading() && !isNew()) {
+      <div class="flex flex-col items-center justify-center h-64 gap-4">
+        <span class="loading loading-infinity loading-lg text-primary"></span>
+        <p class="text-base-content/50 animate-pulse">Fetching book details...</p>
+      </div>
+    } @else {
+      
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Left Column: Form or Content -->
+        <div class="lg:col-span-2 space-y-8">
+          
+          @if (showForm()) {
+            <!-- Form Mode -->
+            <form id="bookForm" (submit)="onSubmit($event)" novalidate class="card bg-base-100 shadow-sm border border-base-300">
+              <div class="card-body gap-6">
+                
+                <section>
+                  <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+                    <span class="w-1 h-6 bg-primary rounded-full"></span>
+                    Book Information
+                  </h2>
+                  
+                  <div class="grid gap-6">
+                    <!-- Title -->
+                    <div class="form-control">
+                      <label class="label"><span class="label-text font-bold">Book Title</span></label>
+                      <input
+                        type="text"
+                        class="input input-bordered w-full focus:input-primary"
+                        [class.input-error]="bookForm.title()?.errors()?.length"
+                        placeholder="e.g. The Great Gatsby"
+                        [value]="bookModel().title"
+                        (input)="bookModel.update(m => ({ ...m, title: $any($event.target).value }))"
+                      />
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-control">
+                      <label class="label"><span class="label-text font-bold">Description</span></label>
+                      <textarea
+                        class="textarea textarea-bordered w-full h-32 focus:textarea-primary"
+                        placeholder="What is this book about?"
+                        [value]="bookModel().description"
+                        (input)="bookModel.update(m => ({ ...m, description: $any($event.target).value }))"
+                      ></textarea>
+                    </div>
+
+                    <!-- Authors & Categories Dropdowns -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div class="form-control">
+                        <label class="label"><span class="label-text font-bold">Author</span></label>
+                        <select 
+                          class="select select-bordered w-full"
+                          [value]="bookModel().authorId"
+                          (change)="bookModel.update(m => ({ ...m, authorId: +$any($event.target).value }))"
+                        >
+                          <option value="0" disabled>Select Author</option>
+                          @for (author of authorsResource.value(); track author.id) {
+                            <option [value]="author.id">{{ author.name }}</option>
+                          }
+                        </select>
+                      </div>
+
+                      <div class="form-control">
+                        <label class="label"><span class="label-text font-bold">Category</span></label>
+                        <select 
+                          class="select select-bordered w-full"
+                          [value]="bookModel().categoryId"
+                          (change)="bookModel.update(m => ({ ...m, categoryId: +$any($event.target).value }))"
+                        >
+                          <option value="0" disabled>Select Category</option>
+                          @for (cat of categoriesResource.value(); track cat.id) {
+                            <option [value]="cat.id">{{ cat.name }}</option>
+                          }
+                        </select>
+                      </div>
+                    </div>
+
+                    <!-- Price & Stock -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div class="form-control">
+                        <label class="label"><span class="label-text font-bold">Price ($)</span></label>
+                        <input
+                          type="number"
+                          step="0.01"
+                          class="input input-bordered w-full"
+                          [value]="bookModel().price"
+                          (input)="bookModel.update(m => ({ ...m, price: +$any($event.target).value }))"
+                        />
+                      </div>
+                      <div class="form-control">
+                        <label class="label"><span class="label-text font-bold">Stock Quantity</span></label>
+                        <input
+                          type="number"
+                          class="input input-bordered w-full"
+                          [value]="bookModel().stock"
+                          (input)="bookModel.update(m => ({ ...m, stock: +$any($event.target).value }))"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                @if (errorMessage()) {
+                  <div class="alert alert-error">
+                    <span>{{ errorMessage() }}</span>
+                  </div>
+                }
+
+              </div>
+            </form>
+          } @else if (bookResource.value(); as b) {
+            <!-- View Mode -->
+            <div class="card bg-base-100 shadow-sm border border-base-300">
+              <div class="card-body gap-6">
+                <div>
+                  <div class="flex flex-wrap gap-2 mb-4">
+                    <div class="badge badge-primary badge-lg">{{ b.category?.name }}</div>
+                    <div class="badge badge-ghost badge-lg">{{ b.author?.name }}</div>
+                  </div>
+                  <p class="text-xl leading-relaxed text-base-content/80">
+                    {{ b.description }}
+                  </p>
                 </div>
 
-                <!-- Stars -->
-                <div class="rating rating-xs mb-2">
-                  @for (filled of stars(review.rating); track $index) {
-                    <input
-                      type="radio"
-                      class="mask mask-star-2"
-                      [class.bg-warning]="filled"
-                      [class.bg-base-300]="!filled"
-                      disabled
-                    />
+                <div class="divider"></div>
+
+                <!-- Reviews Section -->
+                <section>
+                  <h2 class="text-2xl font-black mb-6 flex items-center gap-3">
+                    Reviews 
+                    <span class="badge badge-neutral">{{ b.reviewCount }}</span>
+                  </h2>
+
+                  @if (b.reviews.length === 0) {
+                    <div class="bg-base-200/50 rounded-2xl p-8 text-center">
+                      <p class="text-base-content/40 italic">No reviews yet for this book.</p>
+                    </div>
+                  }
+
+                  <div class="space-y-6">
+                    @for (review of b.reviews; track review.id) {
+                      <div class="bg-base-100 p-6 rounded-2xl border border-base-200">
+                        <div class="flex items-center justify-between mb-4">
+                          <div class="flex items-center gap-3">
+                            <div class="avatar placeholder">
+                              <div class="bg-neutral text-neutral-content rounded-full w-8">
+                                <span>{{ review.username[0].toUpperCase() }}</span>
+                              </div>
+                            </div>
+                            <span class="font-bold">{{ review.username }}</span>
+                          </div>
+                          <span class="text-xs opacity-40">{{ review.createdAt | date:'mediumDate' }}</span>
+                        </div>
+
+                        <div class="rating rating-xs mb-3">
+                          @for (filled of stars(review.rating); track $index) {
+                            <input type="radio" class="mask mask-star-2" [class.bg-warning]="filled" [class.bg-base-300]="!filled" disabled />
+                          }
+                        </div>
+                        <p class="text-base-content/70 italic">"{{ review.comment }}"</p>
+                      </div>
+                    }
+                  </div>
+                </section>
+              </div>
+            </div>
+          }
+
+        </div>
+
+        <!-- Right Column: Sidebar -->
+        <aside class="space-y-6">
+          
+          @if (!showForm() && bookResource.value(); as b) {
+            <!-- View Mode Price Sidebar -->
+            <div class="card bg-primary text-primary-content shadow-2xl">
+              <div class="card-body">
+                <p class="text-sm font-bold uppercase tracking-widest opacity-70">Price</p>
+                <div class="flex items-baseline gap-1 mt-1">
+                  <span class="text-5xl font-black">${{ b.price }}</span>
+                </div>
+
+                <div class="mt-4 flex flex-col gap-3">
+                  @if (b.stock > 0) {
+                    <div class="badge badge-success badge-lg gap-2 py-4 w-full">
+                      <span class="w-2 h-2 rounded-full bg-success-content animate-pulse"></span>
+                      In Stock ({{ b.stock }} available)
+                    </div>
+                  } @else {
+                    <div class="badge badge-error badge-lg py-4 w-full">Out of Stock</div>
                   }
                 </div>
-
-                <p class="text-sm text-base-content/70">{{ review.comment }}</p>
+                
+                <button class="btn btn-secondary mt-6 no-animation" [disabled]="b.stock === 0">
+                  🛒 Add to Cart
+                </button>
               </div>
-            }
-          </div>
-        </div>
+            </div>
 
-      </div>
-
-      <!-- Right — sidebar -->
-      <div class="flex flex-col gap-4">
-
-        <!-- Price card -->
-        <div class="card bg-primary text-primary-content shadow">
-          <div class="card-body">
-            <p class="text-sm opacity-80">Price</p>
-            <p class="text-4xl font-bold">{{ b.price | currency }}</p>
-
-            <div class="mt-2">
-              @if (b.stock > 0) {
-                <div class="badge badge-success gap-1">
-                  ✓ In Stock ({{ b.stock }} left)
+            <!-- Stats card -->
+            <div class="card bg-base-100 border border-base-300 shadow-sm">
+              <div class="card-body p-6">
+                <h3 class="text-xs font-black uppercase tracking-widest text-base-content/40 mb-4">Performance</h3>
+                <div class="stats stats-vertical bg-transparent">
+                  <div class="stat px-0">
+                    <div class="stat-title text-xs">Avg Rating</div>
+                    <div class="stat-value text-2xl flex items-center gap-2">
+                      {{ b.averageRating | number:'1.1-1' }}
+                      <div class="rating rating-xs">
+                         <input type="radio" class="mask mask-star-2 bg-warning" checked disabled />
+                      </div>
+                    </div>
+                  </div>
+                  <div class="stat px-0">
+                    <div class="stat-title text-xs">Total Reviews</div>
+                    <div class="stat-value text-2xl">{{ b.reviewCount }}</div>
+                  </div>
                 </div>
-              } @else {
-                <div class="badge badge-error">Out of Stock</div>
-              }
-            </div>
-
-            <button
-              class="btn btn-secondary mt-4 w-full"
-              [disabled]="b.stock === 0"
-            >
-              🛒 Add to Order
-            </button>
-          </div>
-        </div>
-
-        <!-- Author card -->
-        <div class="card bg-base-100 shadow">
-          <div class="card-body">
-            <h3 class="font-semibold mb-2">About the Author</h3>
-            <p class="font-medium">{{ b.author?.name }}</p>
-            <p class="text-sm text-base-content/60 mt-1">{{ b.author?.bio }}</p>
-            <a
-              [routerLink]="['/authors']"
-              class="btn btn-ghost btn-xs mt-2 self-start"
-            >
-              More by this author →
-            </a>
-          </div>
-        </div>
-
-        <!-- Meta card -->
-        <div class="card bg-base-100 shadow">
-          <div class="card-body">
-            <h3 class="font-semibold mb-2">Details</h3>
-            <div class="flex flex-col gap-2 text-sm">
-              <div class="flex justify-between">
-                <span class="text-base-content/60">Category</span>
-                <span>{{ b.category?.name }}</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-base-content/60">Added</span>
-                <span>{{ b.createdAt | date:'mediumDate' }}</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-base-content/60">Book ID</span>
-                <span># {{ b.id }}</span>
               </div>
             </div>
-          </div>
-        </div>
+          } @else {
+            <!-- Form Mode Help Sidebar -->
+             <div class="card bg-base-100 border border-base-300 shadow-sm">
+               <div class="card-body">
+                 <h3 class="font-bold text-sm uppercase tracking-wider text-base-content/50 mb-4">Guidelines</h3>
+                 <ul class="space-y-4 text-sm">
+                   <li class="flex gap-3">
+                     <span class="text-primary font-bold">1.</span>
+                     <span>Use clear, descriptive titles for better search results.</span>
+                   </li>
+                   <li class="flex gap-3">
+                     <span class="text-primary font-bold">2.</span>
+                     <span>Ensure authors and categories are selected correctly to keep the catalog organized.</span>
+                   </li>
+                   <li class="flex gap-3">
+                     <span class="text-primary font-bold">3.</span>
+                     <span>Stock levels help customers know if they can order immediately.</span>
+                   </li>
+                 </ul>
+               </div>
+             </div>
+          }
+
+        </aside>
 
       </div>
-    </div>
-  }
-
+    }
+  </div>
 </div>
