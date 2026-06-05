@@ -1,9 +1,8 @@
-import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 
 @Component({
   selector: 'app-dialog',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <dialog class="modal" [class.modal-open]="isOpen()">
       <div class="modal-box w-11/12 max-w-lg">

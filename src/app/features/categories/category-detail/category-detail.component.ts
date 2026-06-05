@@ -5,7 +5,6 @@ import {
   input,
   signal,
   effect,
-  ChangeDetectionStrategy,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { httpResource } from '@angular/common/http';
@@ -20,7 +19,6 @@ import { CommonModule } from '@angular/common';
   selector: 'app-category-detail',
   standalone: true,
   imports: [CommonModule],
-  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './category-detail.component.html',
 })
 export class CategoryDetailComponent {

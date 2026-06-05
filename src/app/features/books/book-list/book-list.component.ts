@@ -1,4 +1,4 @@
-import { Component, inject, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { ColDef } from 'ag-grid-community';
 import { firstValueFrom } from 'rxjs';
@@ -9,7 +9,6 @@ import { ApiService } from '../../../core/services/api.service';
   selector: 'app-book-list',
   standalone: true,
   imports: [AgGridTableComponent],
-  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './book-list.component.html',
 })
 export class BookListComponent {

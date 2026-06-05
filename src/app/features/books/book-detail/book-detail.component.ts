@@ -5,7 +5,6 @@ import {
   input,
   signal,
   effect,
-  ChangeDetectionStrategy,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { httpResource } from '@angular/common/http';
@@ -22,7 +21,6 @@ import { CommonModule } from '@angular/common';
   selector: 'app-book-detail',
   standalone: true,
   imports: [RouterLink, CommonModule],
-  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './book-detail.component.html',
 })
 export class BookDetailComponent {

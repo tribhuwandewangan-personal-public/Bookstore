@@ -5,9 +5,8 @@ import {
   input,
   signal,
   effect,
-  ChangeDetectionStrategy,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { httpResource } from '@angular/common/http';
 import { form, required, minLength } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
@@ -20,7 +19,6 @@ import { CommonModule } from '@angular/common';
   selector: 'app-author-detail',
   standalone: true,
   imports: [CommonModule],
-  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './author-detail.component.html',
 })
 export class AuthorDetailComponent {
