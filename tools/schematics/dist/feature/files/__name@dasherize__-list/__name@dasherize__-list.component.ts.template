@@ -5,12 +5,12 @@ import { AgGridTableComponent } from '../../../shared/components/ag-grid-table/a
 import { ApiService } from '../../../core/services/api.service';
 
 @Component({
-  selector: 'app-{{name}}-list',
+  selector: 'app-<%= dasherize(name) %>-list',
   standalone: true,
   imports: [AgGridTableComponent],
-  templateUrl: './{{name}}-list.component.html',
+  templateUrl: './<%= dasherize(name) %>-list.component.html',
 })
-export class {{className}}ListComponent {
+export class <%= classify(name) %>ListComponent {
   private readonly router = inject(Router);
   private readonly grid = viewChild.required(AgGridTableComponent);
 
@@ -35,7 +35,7 @@ export class {{className}}ListComponent {
       cellRenderer: (p: any) => `
         <div class="flex gap-1 items-center h-full">
           <button class="btn btn-xs btn-ghost"
-            onclick="window.view{{className}}(${p.data?.id})">
+            onclick="window.view<%= classify(name) %>(${p.data?.id})">
             👁️ View
           </button>
         </div>
@@ -44,12 +44,12 @@ export class {{className}}ListComponent {
   ];
 
   ngOnInit() {
-    (window as any).view{{className}} = (id: number) => {
-      this.router.navigate(['/{{plural}}', id]);
+    (window as any).view<%= classify(name) %> = (id: number) => {
+      this.router.navigate(['/<%= dasherize(plural) %>', id]);
     };
   }
 
   openAdd() {
-    this.router.navigate(['/{{plural}}', 'new']);
+    this.router.navigate(['/<%= dasherize(plural) %>', 'new']);
   }
 }

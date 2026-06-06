@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "FeatureSchematic",
+  "title": "Feature Schematic",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "The name of the feature."
+    },
+    "plural": {
+      "type": "string",
+      "description": "The plural name of the feature."
+    }
+  },
+  "required": [
+    "name"
+  ]
+}

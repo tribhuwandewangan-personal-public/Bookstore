@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../node_modules/@angular-devkit/schematics/collection-schema.json",
+  "schematics": {
+    "feature": {
+      "description": "Generate a new feature with list and detail views",
+      "factory": "./feature/index",
+      "schema": "./feature/schema.json"
+    }
+  }
+}

@@ -12,16 +12,16 @@ import { form, required, minLength } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import { ConfigService } from '../../../core/services/config.service';
-import { {{className}}, {{className}}Request } from '../../../core/models/{{name}}.model';
+import { <%= classify(name) %>, <%= classify(name) %>Request } from '../../../core/models/<%= dasherize(name) %>.model';
 import { CommonModule } from '@angular/common';
 
 @Component({
-  selector: 'app-{{name}}-detail',
+  selector: 'app-<%= dasherize(name) %>-detail',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './{{name}}-detail.component.html',
+  templateUrl: './<%= dasherize(name) %>-detail.component.html',
 })
-export class {{className}}DetailComponent {
+export class <%= classify(name) %>DetailComponent {
   private readonly apiService = inject(ApiService);
   private readonly configService = inject(ConfigService);
   private readonly router = inject(Router);
@@ -34,20 +34,20 @@ export class {{className}}DetailComponent {
   readonly showForm = computed(() => this.isNew() || this.isEditing());
 
   // httpResource — fetches automatically when id changes and is not 'new'
-  readonly {{name}}Resource = httpResource<{{className}}>(() => {
+  readonly <%= camelize(name) %>Resource = httpResource<<%= classify(name) %>>(() => {
     const id = this.id();
     if (!id || id === 'new') return undefined;
-    return `${this.configService.apiUrl}/{{plural}}/${id}`;
+    return `${this.configService.apiUrl}/<%= dasherize(plural) %>/${id}`;
   });
 
   readonly isSaving = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
   // signal model for the form
-  readonly {{name}}Model = signal({ name: '' });
+  readonly <%= camelize(name) %>Model = signal({ name: '' });
 
   // signal form
-  readonly {{name}}Form = form(this.{{name}}Model, (schema) => {
+  readonly <%= camelize(name) %>Form = form(this.<%= camelize(name) %>Model, (schema) => {
     required(schema.name, { message: 'Name is required' });
     minLength(schema.name, 2, { message: 'At least 2 characters' });
   });
@@ -55,13 +55,13 @@ export class {{className}}DetailComponent {
   constructor() {
     // Sync resource value to model when loaded
     effect(() => {
-      const data = this.{{name}}Resource.value();
+      const data = this.<%= camelize(name) %>Resource.value();
       if (data) {
-        this.{{name}}Model.set({
+        this.<%= camelize(name) %>Model.set({
           name: data.name,
         });
       } else if (this.isNew()) {
-        this.{{name}}Model.set({ name: '' });
+        this.<%= camelize(name) %>Model.set({ name: '' });
       }
     });
   }
@@ -72,25 +72,25 @@ export class {{className}}DetailComponent {
 
   // error helpers
   nameErrors() {
-    return this.{{name}}Form.name()?.errors()?.[0];
+    return this.<%= camelize(name) %>Form.name()?.errors()?.[0];
   }
 
   async onSubmit(event: Event) {
     event.preventDefault();
-    if (!this.{{name}}Form().valid()) return;
+    if (!this.<%= camelize(name) %>Form().valid()) return;
 
     this.isSaving.set(true);
     this.errorMessage.set(null);
 
-    const payload: {{className}}Request = this.{{name}}Model();
+    const payload: <%= classify(name) %>Request = this.<%= camelize(name) %>Model();
 
     try {
       if (this.isEditing()) {
-        await firstValueFrom(this.apiService.put('{{plural}}', Number(this.id()), payload));
+        await firstValueFrom(this.apiService.put('<%= dasherize(plural) %>', Number(this.id()), payload));
       } else {
-        await firstValueFrom(this.apiService.post('{{plural}}', payload));
+        await firstValueFrom(this.apiService.post('<%= dasherize(plural) %>', payload));
       }
-      this.router.navigate(['/{{plural}}']);
+      this.router.navigate(['/<%= dasherize(plural) %>']);
     } catch (err: any) {
       this.errorMessage.set(err?.error?.message ?? 'Something went wrong');
     } finally {
@@ -99,6 +99,6 @@ export class {{className}}DetailComponent {
   }
 
   goBack() {
-    this.router.navigate(['/{{plural}}']);
+    this.router.navigate(['/<%= dasherize(plural) %>']);
   }
 }

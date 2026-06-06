@@ -6,23 +6,23 @@
       </svg>
     </button>
     <h1 class="text-3xl font-bold tracking-tight">
-      {{isNew() ? 'New {{title}}' : '{{title}} Details'}}
+      {{isNew() ? 'New <%= classify(name) %>' : '<%= classify(name) %> Details'}}
     </h1>
     <div class="flex-1"></div>
     @if (!isNew() && !isEditing()) {
       <button (click)="toggleEdit()" class="btn btn-outline btn-primary">
-        ✏️ Edit {{title}}
+        ✏️ Edit <%= classify(name) %>
       </button>
     }
   </div>
 
-  @if ({{name}}Resource.isLoading()) {
+  @if (<%= camelize(name) %>Resource.isLoading()) {
     <div class="flex justify-center py-20">
       <span class="loading loading-spinner loading-lg text-primary"></span>
     </div>
-  } @else if ({{name}}Resource.error()) {
+  } @else if (<%= camelize(name) %>Resource.error()) {
     <div class="alert alert-error">
-      <span>Error loading {{name}} data. Please try again.</span>
+      <span>Error loading <%= dasherize(name) %> data. Please try again.</span>
     </div>
   } @else {
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -35,7 +35,7 @@
                 <div class="form-control">
                   <label class="label"><span class="label-text font-bold">Name</span></label>
                   <input type="text" 
-                    [(ngModel)]="{{name}}Model().name" 
+                    [(ngModel)]="<%= camelize(name) %>Model().name" 
                     name="name"
                     class="input input-bordered w-full" 
                     [class.input-error]="nameErrors()"
@@ -46,9 +46,9 @@
                 </div>
 
                 <div class="flex gap-2 pt-4">
-                  <button type="submit" class="btn btn-primary flex-1" [disabled]="!{{name}}Form().valid() || isSaving()">
+                  <button type="submit" class="btn btn-primary flex-1" [disabled]="!<%= camelize(name) %>Form().valid() || isSaving()">
                     @if (isSaving()) { <span class="loading loading-spinner loading-sm"></span> }
-                    {{isNew() ? 'Create {{title}}' : 'Save Changes'}}
+                    {{isNew() ? 'Create <%= classify(name) %>' : 'Save Changes'}}
                   </button>
                   @if (isEditing()) {
                     <button type="button" class="btn btn-ghost" (click)="toggleEdit()">Cancel</button>
@@ -58,7 +58,7 @@
             } @else {
               <div class="space-y-6">
                 <div>
-                  <h2 class="text-4xl font-black text-base-content">{{{{name}}Resource.value()?.name}}</h2>
+                  <h2 class="text-4xl font-black text-base-content">{{<%= camelize(name) %>Resource.value()?.name}}</h2>
                 </div>
               </div>
             }
@@ -71,7 +71,7 @@
         <div class="card bg-primary text-primary-content shadow-xl">
           <div class="card-body">
             <h3 class="card-title text-sm uppercase opacity-70">Quick Actions</h3>
-            <p class="text-xs opacity-80">Manage this {{name}} and its relationships from here.</p>
+            <p class="text-xs opacity-80">Manage this <%= dasherize(name) %> and its relationships from here.</p>
             <div class="card-actions justify-end mt-4">
               <button class="btn btn-sm btn-ghost bg-white/10" (click)="goBack()">Back to List</button>
             </div>

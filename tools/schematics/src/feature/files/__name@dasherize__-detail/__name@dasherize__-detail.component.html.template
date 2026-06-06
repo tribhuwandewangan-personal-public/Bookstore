@@ -1,0 +1,98 @@
+<div class="container mx-auto p-4 md:p-8">
+  <div class="flex items-center gap-4 mb-8">
+    <button (click)="goBack()" class="btn btn-circle btn-ghost">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+      </svg>
+    </button>
+    <h1 class="text-3xl font-bold tracking-tight">
+      {{isNew() ? 'New <%= classify(name) %>' : '<%= classify(name) %> Details'}}
+    </h1>
+    <div class="flex-1"></div>
+    @if (!isNew() && !isEditing()) {
+      <button (click)="toggleEdit()" class="btn btn-outline btn-primary">
+        ✏️ Edit <%= classify(name) %>
+      </button>
+    }
+  </div>
+
+  @if (<%= camelize(name) %>Resource.isLoading()) {
+    <div class="flex justify-center py-20">
+      <span class="loading loading-spinner loading-lg text-primary"></span>
+    </div>
+  } @else if (<%= camelize(name) %>Resource.error()) {
+    <div class="alert alert-error">
+      <span>Error loading <%= dasherize(name) %> data. Please try again.</span>
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Left Column: Main Info -->
+      <div class="lg:col-span-2">
+        <div class="card bg-base-100 shadow-xl border border-base-200">
+          <div class="card-body">
+            @if (showForm()) {
+              <form (submit)="onSubmit($event)" class="space-y-6">
+                <div class="form-control">
+                  <label class="label"><span class="label-text font-bold">Name</span></label>
+                  <input type="text" 
+                    [(ngModel)]="<%= camelize(name) %>Model().name" 
+                    name="name"
+                    class="input input-bordered w-full" 
+                    [class.input-error]="nameErrors()"
+                  />
+                  @if (nameErrors()) {
+                    <label class="label"><span class="label-text-alt text-error">{{nameErrors()}}</span></label>
+                  }
+                </div>
+
+                <div class="flex gap-2 pt-4">
+                  <button type="submit" class="btn btn-primary flex-1" [disabled]="!<%= camelize(name) %>Form().valid() || isSaving()">
+                    @if (isSaving()) { <span class="loading loading-spinner loading-sm"></span> }
+                    {{isNew() ? 'Create <%= classify(name) %>' : 'Save Changes'}}
+                  </button>
+                  @if (isEditing()) {
+                    <button type="button" class="btn btn-ghost" (click)="toggleEdit()">Cancel</button>
+                  }
+                </div>
+              </form>
+            } @else {
+              <div class="space-y-6">
+                <div>
+                  <h2 class="text-4xl font-black text-base-content">{{<%= camelize(name) %>Resource.value()?.name}}</h2>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Side Tiles -->
+      <div class="space-y-6">
+        <div class="card bg-primary text-primary-content shadow-xl">
+          <div class="card-body">
+            <h3 class="card-title text-sm uppercase opacity-70">Quick Actions</h3>
+            <p class="text-xs opacity-80">Manage this <%= dasherize(name) %> and its relationships from here.</p>
+            <div class="card-actions justify-end mt-4">
+              <button class="btn btn-sm btn-ghost bg-white/10" (click)="goBack()">Back to List</button>
+            </div>
+          </div>
+        </div>
+
+        @if (!isNew()) {
+          <div class="card bg-base-100 shadow-xl border border-base-200">
+            <div class="card-body">
+              <h3 class="card-title text-sm uppercase opacity-50 mb-4">Statistics</h3>
+              <div class="stats stats-vertical shadow-none bg-transparent">
+                <div class="stat px-0">
+                  <div class="stat-title text-xs">Total Usage</div>
+                  <div class="stat-value text-2xl text-primary">0</div>
+                  <div class="stat-desc text-[10px]">Across all modules</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,55 @@
+import { Component, inject, viewChild } from '@angular/core';
+import { Router } from '@angular/router';
+import { ColDef } from 'ag-grid-community';
+import { AgGridTableComponent } from '../../../shared/components/ag-grid-table/ag-grid-table.component';
+import { ApiService } from '../../../core/services/api.service';
+
+@Component({
+  selector: 'app-<%= dasherize(name) %>-list',
+  standalone: true,
+  imports: [AgGridTableComponent],
+  templateUrl: './<%= dasherize(name) %>-list.component.html',
+})
+export class <%= classify(name) %>ListComponent {
+  private readonly router = inject(Router);
+  private readonly grid = viewChild.required(AgGridTableComponent);
+
+  readonly columnDefs: ColDef[] = [
+    { field: 'id', headerName: 'ID', maxWidth: 80 },
+    {
+      field: 'name',
+      headerName: 'Name',
+      flex: 2,
+      filterConfig: { type: 'text', field: 'name', label: 'Name' },
+    },
+    {
+      field: 'createdAt',
+      headerName: 'Created',
+      valueFormatter: (p: any) => (p.value ? new Date(p.value).toLocaleDateString() : ''),
+    },
+    {
+      headerName: 'Actions',
+      sortable: false,
+      filter: false,
+      maxWidth: 100,
+      cellRenderer: (p: any) => `
+        <div class="flex gap-1 items-center h-full">
+          <button class="btn btn-xs btn-ghost"
+            onclick="window.view<%= classify(name) %>(${p.data?.id})">
+            👁️ View
+          </button>
+        </div>
+      `,
+    },
+  ];
+
+  ngOnInit() {
+    (window as any).view<%= classify(name) %> = (id: number) => {
+      this.router.navigate(['/<%= dasherize(plural) %>', id]);
+    };
+  }
+
+  openAdd() {
+    this.router.navigate(['/<%= dasherize(plural) %>', 'new']);
+  }
+}
