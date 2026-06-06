@@ -1,5 +1,13 @@
 export type OrderStatus = 'Pending' | 'Confirmed' | 'Shipped' | 'Delivered' | 'Cancelled';
 
+export const OrderStatusMap: Record<OrderStatus, number> = {
+  Pending: 0,
+  Confirmed: 1,
+  Shipped: 2,
+  Delivered: 3,
+  Cancelled: 4,
+};
+
 export interface Order {
   id: number;
   status: OrderStatus;
@@ -28,5 +36,5 @@ export interface OrderItemRequest {
 }
 
 export interface UpdateOrderStatusRequest {
-  status: OrderStatus;
+  status: number;
 }

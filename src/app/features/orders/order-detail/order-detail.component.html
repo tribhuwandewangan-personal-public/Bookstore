@@ -1,0 +1,103 @@
+<div class="container mx-auto p-4 md:p-8">
+  <div class="flex items-center gap-4 mb-8">
+    <button (click)="goBack()" class="btn btn-circle btn-ghost">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+      </svg>
+    </button>
+    <h1 class="text-3xl font-bold tracking-tight">Order Details</h1>
+    <div class="flex-1"></div>
+  </div>
+
+  @if (orderResource.isLoading()) {
+    <div class="flex justify-center py-20">
+      <span class="loading loading-spinner loading-lg text-primary"></span>
+    </div>
+  } @else if (orderResource.error()) {
+    <div class="alert alert-error">
+      <span>Error loading order details. Please try again.</span>
+    </div>
+  } @else if (orderResource.value(); as order) {
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Left Column: Order Info & Items -->
+      <div class="lg:col-span-2 space-y-6">
+        <div class="card bg-base-100 shadow-xl overflow-hidden border border-base-200">
+          <div class="bg-base-200/50 p-6 flex justify-between items-center border-b border-base-200">
+            <div>
+              <p class="text-xs uppercase opacity-50 font-bold mb-1">Order Number</p>
+              <h2 class="text-xl font-mono font-bold">#{{ order.id }}</h2>
+            </div>
+            <div class="text-right">
+              <p class="text-xs uppercase opacity-50 font-bold mb-1">Status</p>
+              <span class="badge badge-primary badge-lg">{{ order.status }}</span>
+            </div>
+          </div>
+
+          <div class="p-0">
+            <table class="table table-zebra w-full">
+              <thead>
+                <tr class="bg-base-200/30">
+                  <th class="pl-6">Item</th>
+                  <th class="text-right">Price</th>
+                  <th class="text-center">Qty</th>
+                  <th class="text-right pr-6">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of order.items; track item.bookId) {
+                  <tr>
+                    <td class="pl-6 py-4">
+                      <div class="font-bold text-base">{{ item.bookTitle }}</div>
+                      <div class="text-xs opacity-60">{{ item.authorName }}</div>
+                    </td>
+                    <td class="text-right">${{ item.unitPrice.toFixed(2) }}</td>
+                    <td class="text-center">{{ item.quantity }}</td>
+                    <td class="text-right pr-6 font-bold text-primary">${{ item.lineTotal.toFixed(2) }}</td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr class="bg-base-200/10">
+                  <td colspan="3" class="text-right font-bold py-6 pl-6 uppercase tracking-widest text-sm opacity-60">Total Amount</td>
+                  <td class="text-right pr-6 font-bold text-2xl text-primary">${{ order.totalAmount.toFixed(2) }}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Customer & Timeline -->
+      <div class="space-y-6">
+        <div class="card bg-base-100 shadow-xl border border-base-200">
+          <div class="card-body">
+            <h3 class="card-title text-sm uppercase opacity-50 mb-4">Customer Information</h3>
+            <div class="flex items-center gap-4">
+              <div class="avatar placeholder">
+                <div class="bg-neutral text-neutral-content rounded-full w-12">
+                  <span class="text-xl">{{ order.username.charAt(0).toUpperCase() }}</span>
+                </div>
+              </div>
+              <div>
+                <p class="font-bold">{{ order.username }}</p>
+                <p class="text-xs opacity-60">Customer since 2024</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card bg-base-100 shadow-xl border border-base-200">
+          <div class="card-body">
+            <h3 class="card-title text-sm uppercase opacity-50 mb-4">Order Timeline</h3>
+            <ul class="steps steps-vertical">
+              <li class="step step-primary" [class.step-primary]="true">Order Placed<br><small class="opacity-50">{{ order.createdAt | date:'short' }}</small></li>
+              <li class="step" [class.step-primary]="['Confirmed', 'Shipped', 'Delivered'].includes(order.status)">Processing</li>
+              <li class="step" [class.step-primary]="['Shipped', 'Delivered'].includes(order.status)">Shipped</li>
+              <li class="step" [class.step-primary]="order.status === 'Delivered'">Delivered</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

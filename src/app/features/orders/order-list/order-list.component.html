@@ -1,1 +1,61 @@
-<p>order-list works!</p>
+<div class="container mx-auto p-4 md:p-8">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold">Order Management</h1>
+    <a routerLink="/orders/create" class="btn btn-primary">
+      🛒 Create New Order
+    </a>
+  </div>
+
+  <app-ag-grid-table
+    title="All Orders"
+    endpoint="orders"
+    [columnDefs]="columnDefs"
+    [showAdd]="false"
+    height="600px"
+  />
+</div>
+
+<!-- Update Status Dialog -->
+<app-dialog
+  [isOpen]="isStatusOpen()"
+  title="Update Order Status"
+  (closed)="isStatusOpen.set(false)"
+>
+  @if (statusOrder(); as order) {
+    <div class="space-y-4 py-4">
+      <div class="alert alert-info shadow-sm text-sm py-2">
+        <span>Updating status for Order <strong>#{{ order.id }}</strong></span>
+      </div>
+
+      <div class="flex items-center gap-4 py-2">
+        <div class="flex-1">
+          <p class="text-xs opacity-50 mb-1">Current Status</p>
+          <div class="badge badge-neutral">{{ order.status }}</div>
+        </div>
+        <div class="text-2xl opacity-20">➜</div>
+        <div class="flex-1">
+          <p class="text-xs opacity-50 mb-1">New Status</p>
+          <app-summary-dropdown
+            [options]="nextStatusOptions()"
+            [value]="selectedStatusId()"
+            size="sm"
+            placeholder="Select Status"
+            [nullOptionDisabled]="true"
+            (valueChange)="updateStatusModel($event)"
+          />
+        </div>
+      </div>
+
+      <div class="modal-action">
+        <button class="btn btn-ghost" (click)="isStatusOpen.set(false)">Cancel</button>
+        <button 
+          class="btn btn-primary px-8" 
+          [disabled]="!statusForm().valid()"
+          (click)="onStatusSubmit($event)"
+        >
+          Confirm Update
+        </button>
+      </div>
+    </div>
+  }
+</app-dialog>

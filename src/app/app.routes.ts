@@ -56,5 +56,17 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/orders/order-list/order-list.component').then(m => m.OrderListComponent),
   },
+  {
+    path: 'orders/create',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/orders/order-create/order-create.component').then(m => m.OrderCreateComponent),
+  },
+  {
+    path: 'orders/:id',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/orders/order-detail/order-detail.component').then(m => m.OrderDetailComponent),
+  },
   { path: '**', redirectTo: 'books' },
 ];

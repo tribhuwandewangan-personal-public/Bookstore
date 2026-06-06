@@ -25,7 +25,7 @@ export class ApiService {
     return this.http.post<T>(`${this.baseUrl}/${endpoint}`, body);
   }
 
-  put<T>(endpoint: string, id: number, body: unknown) {
+  put<T>(endpoint: string, id: number | string, body: unknown) {
     return this.http.put<T>(`${this.baseUrl}/${endpoint}/${id}`, body);
   }
 

@@ -1,0 +1,180 @@
+<div class="container mx-auto p-4 md:p-8 max-w-6xl">
+  <!-- Header -->
+  <div class="flex items-center gap-4 mb-8">
+    <a routerLink="/orders" class="btn btn-ghost btn-sm">
+      ← Back
+    </a>
+    <h1 class="text-2xl font-bold">Create New Order</h1>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    
+    <!-- Left Column: Book Selection -->
+    <div class="lg:col-span-1 space-y-6">
+      <div class="card bg-base-100 shadow-sm border border-base-200">
+        <div class="card-body p-6">
+          <h2 class="card-title text-sm uppercase opacity-50 mb-4">1. Select Book</h2>
+          
+          <app-summary-dropdown
+            label="Search Books"
+            [options]="booksResource.value() ?? []"
+            [value]="selectedBookId()"
+            [isLoading]="booksResource.isLoading()"
+            (valueChange)="selectedBookId.set($event)"
+          />
+
+          @if (bookDetailsResource.value(); as book) {
+            <div class="mt-6 p-4 bg-base-200/50 rounded-xl space-y-3 animate-in fade-in duration-300">
+              <div class="flex justify-between items-start">
+                <div>
+                  <h3 class="font-bold">{{ book.title }}</h3>
+                  <p class="text-xs opacity-60">{{ book.author?.name }}</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-lg font-bold text-primary">${{ book.price.toFixed(2) }}</p>
+                  <p class="text-[10px] opacity-50 uppercase">Unit Price</p>
+                </div>
+              </div>
+
+              <div class="divider my-1"></div>
+
+              <div class="flex justify-between items-center">
+                <span class="text-sm">Availability:</span>
+                <span 
+                  class="badge badge-sm font-bold"
+                  [class]="book.stock > 10 ? 'badge-success' : (book.stock > 0 ? 'badge-warning' : 'badge-error')"
+                >
+                  {{ book.stock }} in stock
+                </span>
+              </div>
+
+              @if (book.stock > 0) {
+                <div class="form-control w-full mt-4">
+                  <label class="label pb-1">
+                    <span class="label-text font-bold text-xs uppercase opacity-60">Quantity</span>
+                  </label>
+                  <div class="flex gap-2">
+                    <input 
+                      type="number" 
+                      class="input input-bordered input-sm w-full" 
+                      [ngModel]="addModel().quantity"
+                      (ngModelChange)="addModel.set({ quantity: $event })"
+                      min="1"
+                      [max]="book.stock"
+                    />
+                    <button 
+                      class="btn btn-primary btn-sm px-6"
+                      [disabled]="stockExceeded() || !addForm().valid()"
+                      (click)="addToCart()"
+                    >
+                      Add
+                    </button>
+                  </div>
+                  @if (stockExceeded()) {
+                    <p class="text-error text-[10px] mt-1 font-bold">⚠️ Cannot exceed available stock</p>
+                  }
+                </div>
+              } @else {
+                <div class="alert alert-error py-2 text-xs">
+                  Out of stock
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Cart and Summary -->
+    <div class="lg:col-span-2 space-y-6">
+      <div class="card bg-base-100 shadow-sm border border-base-200">
+        <div class="card-body p-0">
+          <div class="p-6 pb-0 flex justify-between items-center">
+            <h2 class="card-title text-sm uppercase opacity-50">2. Shopping Cart</h2>
+            <span class="badge badge-neutral">{{ cartItems().length }} Items</span>
+          </div>
+
+          <div class="overflow-x-auto mt-4">
+            <table class="table table-zebra w-full">
+              <thead>
+                <tr class="bg-base-200/50">
+                  <th>Book</th>
+                  <th class="text-right">Price</th>
+                  <th class="text-center w-24">Qty</th>
+                  <th class="text-right">Total</th>
+                  <th class="w-10"></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of cartItems(); track item.bookId) {
+                  <tr>
+                    <td>
+                      <div class="font-bold text-sm">{{ item.title }}</div>
+                      <div class="text-[10px] opacity-60">{{ item.authorName }}</div>
+                    </td>
+                    <td class="text-right font-mono text-sm">${{ item.unitPrice.toFixed(2) }}</td>
+                    <td>
+                      <input 
+                        type="number" 
+                        class="input input-bordered input-xs w-16 text-center" 
+                        [ngModel]="item.quantity"
+                        (ngModelChange)="updateQuantity(item.bookId, $event)"
+                        min="1"
+                        [max]="item.availableStock"
+                        [class.input-error]="item.quantity > item.availableStock"
+                      />
+                      @if (item.quantity > item.availableStock) {
+                        <div class="text-[8px] text-error font-bold mt-1">Exceeds stock</div>
+                      }
+                    </td>
+                    <td class="text-right font-bold text-sm">${{ (item.unitPrice * item.quantity).toFixed(2) }}</td>
+                    <td>
+                      <button class="btn btn-ghost btn-xs text-error" (click)="removeFromCart(item.bookId)">
+                        ✕
+                      </button>
+                    </td>
+                  </tr>
+                }
+                @if (cartItems().length === 0) {
+                  <tr>
+                    <td colspan="5" class="py-12 text-center opacity-40 italic">
+                      Your cart is empty. Select a book to start.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Summary and Placement -->
+          <div class="p-6 bg-base-200/30 border-t border-base-200 rounded-b-2xl">
+            <div class="flex flex-col md:flex-row gap-6 items-center justify-between">
+              <div class="flex gap-8">
+                <div>
+                  <p class="text-xs uppercase opacity-50 font-bold mb-1">Total Quantity</p>
+                  <p class="text-xl font-bold">{{ totalItems() }}</p>
+                </div>
+                <div>
+                  <p class="text-xs uppercase opacity-50 font-bold mb-1">Grand Total</p>
+                  <p class="text-2xl font-bold text-primary">${{ totalAmount().toFixed(2) }}</p>
+                </div>
+              </div>
+              
+              <button 
+                class="btn btn-primary btn-lg px-12 gap-3"
+                [disabled]="!canPlaceOrder() || isPlacingOrder()"
+                (click)="placeOrder()"
+              >
+                @if (isPlacingOrder()) {
+                  <span class="loading loading-spinner"></span>
+                }
+                Place Order
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
