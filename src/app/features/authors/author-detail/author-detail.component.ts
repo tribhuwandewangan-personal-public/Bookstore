@@ -29,7 +29,9 @@ export class AuthorDetailComponent {
   // route parameter bound via withComponentInputBinding()
   readonly id = input<string>();
 
-  readonly isEditing = computed(() => !!this.id() && this.id() !== 'new');
+  readonly isNew = computed(() => this.id() === 'new');
+  readonly isEditing = signal(false);
+  readonly showForm = computed(() => this.isNew() || this.isEditing());
 
   // httpResource — fetches automatically when id changes and is not 'new'
   readonly authorResource = httpResource<Author>(() => {
@@ -59,8 +61,14 @@ export class AuthorDetailComponent {
           name: data.name,
           bio: data.bio,
         });
+      } else if (this.isNew()) {
+        this.authorModel.set({ name: '', bio: '' });
       }
     });
+  }
+
+  toggleEdit() {
+    this.isEditing.update((v) => !v);
   }
 
   // error helpers

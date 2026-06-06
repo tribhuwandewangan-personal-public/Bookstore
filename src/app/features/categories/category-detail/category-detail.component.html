@@ -10,31 +10,44 @@
                 >Categories</a
               >
             </li>
-            <li>{{ isEditing() ? 'Edit' : 'New' }}</li>
+            <li>{{ isNew() ? 'New Category' : (isEditing() ? 'Edit' : 'View') }}</li>
           </ul>
         </div>
         <h1 class="text-4xl font-black tracking-tight">
-          {{ isEditing() ? 'Category Details' : 'New Category' }}
+          {{ isNew() ? 'Add New Category' : (isEditing() ? 'Edit Category' : categoryResource.value()?.name) }}
         </h1>
       </div>
 
       <div class="flex gap-2">
-        <button class="btn btn-ghost" (click)="goBack()">Cancel</button>
-        <button
-          form="categoryForm"
-          type="submit"
-          class="btn btn-primary px-8 shadow-lg shadow-primary/20"
-          [disabled]="isSaving() || !categoryForm().valid()"
+        <button 
+          class="btn btn-ghost" 
+          (click)="isEditing() ? toggleEdit() : goBack()"
+          [disabled]="isSaving()"
         >
-          @if (isSaving()) {
-            <span class="loading loading-spinner loading-sm"></span>
-          }
-          {{ isEditing() ? 'Save Changes' : 'Create Category' }}
+          {{ isEditing() ? 'Cancel' : (isNew() ? 'Cancel' : 'Back') }}
         </button>
+        
+        @if (!showForm()) {
+          <button class="btn btn-primary shadow-lg shadow-primary/20 px-8" (click)="toggleEdit()">
+            ✏️ Edit Category
+          </button>
+        } @else {
+          <button 
+            form="categoryForm"
+            type="submit" 
+            class="btn btn-primary px-8 shadow-lg shadow-primary/20" 
+            [disabled]="isSaving() || !categoryForm().valid()"
+          >
+            @if (isSaving()) {
+              <span class="loading loading-spinner loading-sm"></span>
+            }
+            {{ isNew() ? 'Create Category' : 'Save Changes' }}
+          </button>
+        }
       </div>
     </header>
 
-    @if (categoryResource.isLoading()) {
+    @if (categoryResource.isLoading() && !isNew()) {
       <div class="flex flex-col items-center justify-center h-64 gap-4">
         <span class="loading loading-infinity loading-lg text-primary"></span>
         <p class="text-base-content/50 animate-pulse">Fetching category details...</p>
@@ -43,82 +56,80 @@
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <!-- Main Form Area -->
         <div class="lg:col-span-2 space-y-6">
-          <form
-            id="categoryForm"
-            (submit)="onSubmit($event)"
-            novalidate
-            class="card bg-base-100 shadow-sm border border-base-300"
-          >
-            <div class="card-body gap-6">
-              <section>
-                <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
-                  <span class="w-1 h-6 bg-primary rounded-full"></span>
-                  General Information
-                </h2>
+          
+          @if (showForm()) {
+            <form
+              id="categoryForm"
+              (submit)="onSubmit($event)"
+              novalidate
+              class="card bg-base-100 shadow-sm border border-base-300"
+            >
+              <div class="card-body gap-6">
+                <section>
+                  <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+                    <span class="w-1 h-6 bg-primary rounded-full"></span>
+                    General Information
+                  </h2>
 
-                <div class="grid gap-6">
-                  <div class="form-control">
-                    <label class="label">
-                      <span class="label-text font-bold">Category Name</span>
-                    </label>
-                    <input
-                      type="text"
-                      class="input input-bordered input-lg w-full focus:input-primary transition-all"
-                      [class.input-error]="nameErrors()"
-                      placeholder="e.g. Science Fiction"
-                      [value]="categoryModel().name"
-                      (input)="
-                        categoryModel.update((m) => ({ ...m, name: $any($event.target).value }))
-                      "
-                    />
-                    @if (nameErrors(); as err) {
-                      <label class="label"
-                        ><span class="label-text-alt text-error font-medium">{{
-                          err.message
-                        }}</span></label
-                      >
-                    }
+                  <div class="grid gap-6">
+                    <div class="form-control">
+                      <label class="label">
+                        <span class="label-text font-bold">Category Name</span>
+                      </label>
+                      <input
+                        type="text"
+                        class="input input-bordered input-lg w-full focus:input-primary transition-all"
+                        [class.input-error]="nameErrors()"
+                        placeholder="e.g. Science Fiction"
+                        [value]="categoryModel().name"
+                        (input)="
+                          categoryModel.update((m) => ({ ...m, name: $any($event.target).value }))
+                        "
+                      />
+                      @if (nameErrors(); as err) {
+                        <label class="label"
+                          ><span class="label-text-alt text-error font-medium">{{
+                            err.message
+                          }}</span></label
+                        >
+                      }
+                    </div>
+
+                    <div class="form-control">
+                      <label class="label">
+                        <span class="label-text font-bold">Description</span>
+                      </label>
+                      <textarea
+                        class="textarea textarea-bordered textarea-lg w-full h-40 focus:textarea-primary transition-all"
+                        placeholder="What kind of books belong in this category?"
+                        [value]="categoryModel().description"
+                        (input)="
+                          categoryModel.update((m) => ({
+                            ...m,
+                            description: $any($event.target).value,
+                          }))
+                        "
+                      ></textarea>
+                    </div>
                   </div>
+                </section>
 
-                  <div class="form-control">
-                    <label class="label">
-                      <span class="label-text font-bold">Description</span>
-                    </label>
-                    <textarea
-                      class="textarea textarea-bordered textarea-lg w-full h-40 focus:textarea-primary transition-all"
-                      placeholder="What kind of books belong in this category?"
-                      [value]="categoryModel().description"
-                      (input)="
-                        categoryModel.update((m) => ({
-                          ...m,
-                          description: $any($event.target).value,
-                        }))
-                      "
-                    ></textarea>
+                @if (errorMessage()) {
+                  <div class="alert alert-error">
+                    <span>{{ errorMessage() }}</span>
                   </div>
+                }
+              </div>
+            </form>
+          } @else if (categoryResource.value(); as c) {
+             <div class="card bg-base-100 shadow-sm border border-base-300">
+                <div class="card-body">
+                  <p class="text-xl leading-relaxed text-base-content/80 italic">
+                    {{ c.description || 'No description available for this category.' }}
+                  </p>
                 </div>
-              </section>
-
-              @if (errorMessage()) {
-                <div class="alert alert-error">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="stroke-current shrink-0 h-6 w-6"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                  </svg>
-                  <span>{{ errorMessage() }}</span>
-                </div>
-              }
-            </div>
-          </form>
+              </div>
+          }
         </div>
 
         <!-- Sidebar / Meta Info -->
@@ -135,16 +146,13 @@
                   <div class="badge badge-success badge-outline mt-1 font-bold">PUBLIC</div>
                 </div>
 
-                @if (isEditing()) {
+                @if (!isNew() && categoryResource.value(); as c) {
                   <div class="flex flex-col border-t border-base-200 pt-4">
                     <span class="text-xs font-semibold text-base-content/40 text-nowrap"
                       >CREATED ON</span
                     >
                     <span class="font-medium text-sm mt-1">
-                      {{
-                        $safeNavigationMigration(categoryResource.value()?.createdAt)
-                          | date: 'longDate'
-                      }}
+                      {{ c.createdAt | date: 'longDate' }}
                     </span>
                   </div>
 

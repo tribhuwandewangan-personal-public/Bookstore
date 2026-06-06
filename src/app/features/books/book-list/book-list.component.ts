@@ -5,6 +5,8 @@ import { firstValueFrom } from 'rxjs';
 import { AgGridTableComponent } from '../../../shared/components/ag-grid-table/ag-grid-table.component';
 import { ApiService } from '../../../core/services/api.service';
 
+import { DropdownFilterComponent } from '../../../shared/components/ag-grid-table/dropdown-filter.component';
+
 @Component({
   selector: 'app-book-list',
   standalone: true,
@@ -16,37 +18,51 @@ export class BookListComponent {
   private readonly apiService = inject(ApiService);
   private readonly grid = viewChild.required(AgGridTableComponent);
 
-  readonly columnDefs: ColDef[] = [
+  readonly columnDefs: any[] = [
     { field: 'id', headerName: 'ID', maxWidth: 80 },
-    { field: 'title', headerName: 'Title', flex: 2 },
-    { field: 'author.name', headerName: 'Author' },
-    { field: 'category.name', headerName: 'Category' },
+    {
+      field: 'title',
+      headerName: 'Title',
+      flex: 2,
+    },
+    {
+      field: 'author.name',
+      headerName: 'Author',
+      filter: DropdownFilterComponent,
+      filterParams: {
+        endpoint: 'authors',
+      },
+    },
+    {
+      field: 'category.name',
+      headerName: 'Category',
+      filter: DropdownFilterComponent,
+      filterParams: {
+        endpoint: 'categories',
+      },
+    },
     {
       field: 'price',
       headerName: 'Price',
-      valueFormatter: (p) => `$${p.value?.toFixed(2)}`,
+      valueFormatter: (p: any) => `$${p.value?.toFixed(2)}`,
       filter: 'agNumberColumnFilter',
     },
     {
       field: 'stock',
       headerName: 'Stock',
       filter: 'agNumberColumnFilter',
-      cellClass: (p) => (p.value < 5 ? 'text-error font-bold' : ''),
+      cellClass: (p: any) => (p.value < 5 ? 'text-error font-bold' : ''),
     },
     {
       headerName: 'Actions',
       sortable: false,
       filter: false,
-      maxWidth: 120,
+      maxWidth: 100,
       cellRenderer: (p: any) => `
         <div class="flex gap-1 items-center h-full">
           <button class="btn btn-xs btn-ghost"
             onclick="window.viewBook(${p.data?.id})">
             👁️ View
-          </button>
-          <button class="btn btn-xs btn-error btn-ghost"
-            onclick="window.deleteBook(${p.data?.id})">
-            🗑️
           </button>
         </div>
       `,
@@ -56,16 +72,6 @@ export class BookListComponent {
   ngOnInit() {
     (window as any).viewBook = (id: number) => {
       this.router.navigate(['/books', id]);
-    };
-
-    (window as any).deleteBook = async (id: number) => {
-      if (!confirm('Delete this book?')) return;
-      try {
-        await firstValueFrom(this.apiService.delete('books', id));
-        this.grid().refresh();
-      } catch {
-        alert('Failed to delete book');
-      }
     };
   }
 

@@ -21,3 +21,10 @@ export interface AgGridResponse<T> {
   rowData: T[];
   rowCount: number;
 }
+
+export interface TableFilterConfig {
+  type: 'text' | 'number' | 'select';
+  field: string;
+  label?: string;
+  endpoint?: string; // Base endpoint (e.g. 'authors') to fetch /summary
+}

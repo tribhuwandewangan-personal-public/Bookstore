@@ -1,12 +1,4 @@
-import {
-  Component,
-  effect,
-  inject,
-  input,
-  OnInit,
-  output,
-  signal,
-} from '@angular/core';
+import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { AgGridAngular } from 'ag-grid-angular';
 import {
   ColDef,
@@ -32,6 +24,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 })
 export class AgGridTableComponent implements OnInit {
   private readonly http = inject(HttpClient);
+  private readonly configService = inject(ConfigService);
 
   readonly theme = themeQuartz;
 
@@ -42,7 +35,7 @@ export class AgGridTableComponent implements OnInit {
   readonly height = input('500px');
   readonly pageSize = input(20);
   readonly showAdd = input(true);
-  private readonly configService = inject(ConfigService);
+
   private get baseUrl() {
     return `${this.configService.apiUrl}`;
   }
@@ -57,6 +50,7 @@ export class AgGridTableComponent implements OnInit {
   readonly defaultColDef: ColDef = {
     sortable: true,
     filter: true,
+    floatingFilter: false,
     resizable: true,
     flex: 1,
     minWidth: 100,
@@ -94,14 +88,11 @@ export class AgGridTableComponent implements OnInit {
 
   refresh() {
     const api = this.gridApi();
-    console.log('refresh called, api:', api);
     if (!api) return;
 
     try {
       api.purgeInfiniteCache();
-      console.log('purgeInfiniteCache called');
     } catch (e) {
-      console.log('purge failed, trying refreshCells', e);
       api.refreshCells({ force: true });
     }
   }

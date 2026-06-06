@@ -16,7 +16,11 @@
       </div>
 
       <div class="flex gap-2">
-        <button class="btn btn-ghost" (click)="isEditing() ? toggleEdit() : goBack()">
+        <button 
+          class="btn btn-ghost" 
+          (click)="isEditing() ? toggleEdit() : goBack()"
+          [disabled]="isSaving()"
+        >
           {{ isEditing() ? 'Cancel' : (isNew() ? 'Cancel' : 'Back') }}
         </button>
         
@@ -90,33 +94,23 @@
 
                     <!-- Authors & Categories Dropdowns -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div class="form-control">
-                        <label class="label"><span class="label-text font-bold">Author</span></label>
-                        <select 
-                          class="select select-bordered w-full"
-                          [value]="bookModel().authorId"
-                          (change)="bookModel.update(m => ({ ...m, authorId: +$any($event.target).value }))"
-                        >
-                          <option value="0" disabled>Select Author</option>
-                          @for (author of authorsResource.value(); track author.id) {
-                            <option [value]="author.id">{{ author.name }}</option>
-                          }
-                        </select>
-                      </div>
+                      <app-summary-dropdown
+                        label="Author"
+                        [options]="authorsResource.value() ?? []"
+                        [value]="bookModel().authorId"
+                        [isLoading]="authorsResource.isLoading()"
+                        placeholder="Select Author"
+                        (valueChange)="bookModel.update(m => ({ ...m, authorId: $event }))"
+                      />
 
-                      <div class="form-control">
-                        <label class="label"><span class="label-text font-bold">Category</span></label>
-                        <select 
-                          class="select select-bordered w-full"
-                          [value]="bookModel().categoryId"
-                          (change)="bookModel.update(m => ({ ...m, categoryId: +$any($event.target).value }))"
-                        >
-                          <option value="0" disabled>Select Category</option>
-                          @for (cat of categoriesResource.value(); track cat.id) {
-                            <option [value]="cat.id">{{ cat.name }}</option>
-                          }
-                        </select>
-                      </div>
+                      <app-summary-dropdown
+                        label="Category"
+                        [options]="categoriesResource.value() ?? []"
+                        [value]="bookModel().categoryId"
+                        [isLoading]="categoriesResource.isLoading()"
+                        placeholder="Select Category"
+                        (valueChange)="bookModel.update(m => ({ ...m, categoryId: $event }))"
+                      />
                     </div>
 
                     <!-- Price & Stock -->
@@ -158,8 +152,22 @@
               <div class="card-body gap-6">
                 <div>
                   <div class="flex flex-wrap gap-2 mb-4">
-                    <div class="badge badge-primary badge-lg">{{ b.category?.name }}</div>
-                    <div class="badge badge-ghost badge-lg">{{ b.author?.name }}</div>
+                    @if (b.category) {
+                      <a 
+                        [routerLink]="['/categories', b.category.id]" 
+                        class="badge badge-primary badge-lg hover:brightness-110 transition-all cursor-pointer no-underline"
+                      >
+                        🏷️ {{ b.category.name }}
+                      </a>
+                    }
+                    @if (b.author) {
+                      <a 
+                        [routerLink]="['/authors', b.author.id]" 
+                        class="badge badge-ghost badge-lg hover:bg-base-300 transition-all cursor-pointer no-underline"
+                      >
+                        ✍️ {{ b.author.name }}
+                      </a>
+                    }
                   </div>
                   <p class="text-xl leading-relaxed text-base-content/80">
                     {{ b.description }}

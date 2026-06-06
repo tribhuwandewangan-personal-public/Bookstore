@@ -1,11 +1,4 @@
-import {
-  Component,
-  computed,
-  inject,
-  input,
-  signal,
-  effect,
-} from '@angular/core';
+import { Component, computed, inject, input, signal, effect } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { httpResource } from '@angular/common/http';
 import { form, required, minLength } from '@angular/forms/signals';
@@ -13,14 +6,14 @@ import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import { ConfigService } from '../../../core/services/config.service';
 import { BookDetail, BookRequest } from '../../../core/models/book.model';
-import { Author } from '../../../core/models/author.model';
-import { Category } from '../../../core/models/category.model';
+import { SummaryDto } from '../../../core/models/common.model';
 import { CommonModule } from '@angular/common';
+import { SummaryDropdownComponent } from '../../../shared/components/summary-dropdown/summary-dropdown.component';
 
 @Component({
   selector: 'app-book-detail',
   standalone: true,
-  imports: [RouterLink, CommonModule],
+  imports: [CommonModule, RouterLink, SummaryDropdownComponent],
   templateUrl: './book-detail.component.html',
 })
 export class BookDetailComponent {
@@ -41,10 +34,12 @@ export class BookDetailComponent {
     return id !== 'new' ? `${this.configService.apiUrl}/books/${id}` : undefined;
   });
 
-  readonly authorsResource = httpResource<Author[]>(() => `${this.configService.apiUrl}/authors`);
+  readonly authorsResource = httpResource<SummaryDto[]>(
+    () => `${this.configService.apiUrl}/authors/summary`,
+  );
 
-  readonly categoriesResource = httpResource<Category[]>(
-    () => `${this.configService.apiUrl}/categories`,
+  readonly categoriesResource = httpResource<SummaryDto[]>(
+    () => `${this.configService.apiUrl}/categories/summary`,
   );
 
   // Form state
@@ -79,6 +74,15 @@ export class BookDetailComponent {
           stock: b.stock,
           authorId: b.author?.id ?? 0,
           categoryId: b.category?.id ?? 0,
+        });
+      } else if (this.isNew()) {
+        this.bookModel.set({
+          title: '',
+          description: '',
+          price: 0,
+          stock: 0,
+          authorId: 0,
+          categoryId: 0,
         });
       }
     });

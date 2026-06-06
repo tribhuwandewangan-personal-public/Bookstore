@@ -13,16 +13,11 @@ export class ApiService {
 
   // AG Grid server-side query
   query<T>(endpoint: string, request: AgGridRequest) {
-    return this.http.post<AgGridResponse<T>>(
-      `${this.baseUrl}/${endpoint}/query`,
-      request
-    );
+    return this.http.post<AgGridResponse<T>>(`${this.baseUrl}/${endpoint}/query`, request);
   }
 
   get<T>(endpoint: string, id?: number) {
-    const url = id
-      ? `${this.baseUrl}/${endpoint}/${id}`
-      : `${this.baseUrl}/${endpoint}`;
+    const url = id ? `${this.baseUrl}/${endpoint}/${id}` : `${this.baseUrl}/${endpoint}`;
     return this.http.get<T>(url);
   }
 
@@ -40,5 +35,9 @@ export class ApiService {
 
   restore(endpoint: string, id: number) {
     return this.http.post(`${this.baseUrl}/${endpoint}/${id}/restore`, {});
+  }
+
+  getSummary<T>(endpoint: string) {
+    return this.http.get<T[]>(`${this.baseUrl}/${endpoint}/summary`);
   }
 }

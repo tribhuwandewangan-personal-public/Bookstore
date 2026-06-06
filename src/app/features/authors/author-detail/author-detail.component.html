@@ -8,112 +8,123 @@
             <li>
               <a (click)="goBack()" class="cursor-pointer text-primary hover:underline">Authors</a>
             </li>
-            <li>{{ isEditing() ? 'Edit' : 'New' }}</li>
+            <li>{{ isNew() ? 'New Author' : (isEditing() ? 'Edit' : 'View') }}</li>
           </ul>
         </div>
         <h1 class="text-4xl font-black tracking-tight">
-          {{ isEditing() ? 'Author Details' : 'New Author' }}
+          {{ isNew() ? 'Add New Author' : (isEditing() ? 'Edit Author' : authorResource.value()?.name) }}
         </h1>
       </div>
 
       <div class="flex gap-2">
-        <button class="btn btn-ghost" (click)="goBack()">Cancel</button>
-        <button
-          form="authorForm"
-          type="submit"
-          class="btn btn-primary px-8 shadow-lg shadow-primary/20"
-          [disabled]="isSaving() || !authorForm().valid()"
+        <button 
+          class="btn btn-ghost" 
+          (click)="isEditing() ? toggleEdit() : goBack()"
+          [disabled]="isSaving()"
         >
-          @if (isSaving()) {
-            <span class="loading loading-spinner loading-sm"></span>
-          }
-          {{ isEditing() ? 'Save Changes' : 'Create Author' }}
+          {{ isEditing() ? 'Cancel' : (isNew() ? 'Cancel' : 'Back') }}
         </button>
+        
+        @if (!showForm()) {
+          <button class="btn btn-primary shadow-lg shadow-primary/20 px-8" (click)="toggleEdit()">
+            ✏️ Edit Author
+          </button>
+        } @else {
+          <button 
+            form="authorForm"
+            type="submit" 
+            class="btn btn-primary px-8 shadow-lg shadow-primary/20" 
+            [disabled]="isSaving() || !authorForm().valid()"
+          >
+            @if (isSaving()) {
+              <span class="loading loading-spinner loading-sm"></span>
+            }
+            {{ isNew() ? 'Create Author' : 'Save Changes' }}
+          </button>
+        }
       </div>
     </header>
 
-    @if (authorResource.isLoading()) {
+    @if (authorResource.isLoading() && !isNew()) {
       <div class="flex flex-col items-center justify-center h-64 gap-4">
         <span class="loading loading-infinity loading-lg text-primary"></span>
         <p class="text-base-content/50 animate-pulse">Fetching author details...</p>
       </div>
     } @else {
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <!-- Main Form Area -->
+        <!-- Main Area -->
         <div class="lg:col-span-2 space-y-6">
-          <form
-            id="authorForm"
-            (submit)="onSubmit($event)"
-            novalidate
-            class="card bg-base-100 shadow-sm border border-base-300"
-          >
-            <div class="card-body gap-6">
-              <section>
-                <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
-                  <span class="w-1 h-6 bg-primary rounded-full"></span>
-                  General Information
-                </h2>
+          
+          @if (showForm()) {
+            <form
+              id="authorForm"
+              (submit)="onSubmit($event)"
+              novalidate
+              class="card bg-base-100 shadow-sm border border-base-300"
+            >
+              <div class="card-body gap-6">
+                <section>
+                  <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+                    <span class="w-1 h-6 bg-primary rounded-full"></span>
+                    General Information
+                  </h2>
 
-                <div class="grid gap-6">
-                  <div class="form-control">
-                    <label class="label">
-                      <span class="label-text font-bold">Author Name</span>
-                    </label>
-                    <input
-                      type="text"
-                      class="input input-bordered input-lg w-full focus:input-primary transition-all"
-                      [class.input-error]="nameErrors()"
-                      placeholder="e.g. J.K. Rowling"
-                      [value]="authorModel().name"
-                      (input)="
-                        authorModel.update((m) => ({ ...m, name: $any($event.target).value }))
-                      "
-                    />
-                    @if (nameErrors(); as err) {
-                      <label class="label"
-                        ><span class="label-text-alt text-error font-medium">{{
-                          err.message
-                        }}</span></label
-                      >
-                    }
+                  <div class="grid gap-6">
+                    <div class="form-control">
+                      <label class="label">
+                        <span class="label-text font-bold">Author Name</span>
+                      </label>
+                      <input
+                        type="text"
+                        class="input input-bordered input-lg w-full focus:input-primary transition-all"
+                        [class.input-error]="nameErrors()"
+                        placeholder="e.g. J.K. Rowling"
+                        [value]="authorModel().name"
+                        (input)="
+                          authorModel.update((m) => ({ ...m, name: $any($event.target).value }))
+                        "
+                      />
+                      @if (nameErrors(); as err) {
+                        <label class="label"
+                          ><span class="label-text-alt text-error font-medium">{{
+                            err.message
+                          }}</span></label
+                        >
+                      }
+                    </div>
+
+                    <div class="form-control">
+                      <label class="label">
+                        <span class="label-text font-bold">Biography</span>
+                      </label>
+                      <textarea
+                        class="textarea textarea-bordered textarea-lg w-full h-48 focus:textarea-primary transition-all"
+                        placeholder="Tell us about the author..."
+                        [value]="authorModel().bio"
+                        (input)="
+                          authorModel.update((m) => ({ ...m, bio: $any($event.target).value }))
+                        "
+                      ></textarea>
+                    </div>
                   </div>
+                </section>
 
-                  <div class="form-control">
-                    <label class="label">
-                      <span class="label-text font-bold">Biography</span>
-                    </label>
-                    <textarea
-                      class="textarea textarea-bordered textarea-lg w-full h-48 focus:textarea-primary transition-all"
-                      placeholder="Tell us about the author..."
-                      [value]="authorModel().bio"
-                      (input)="
-                        authorModel.update((m) => ({ ...m, bio: $any($event.target).value }))
-                      "
-                    ></textarea>
+                @if (errorMessage()) {
+                  <div class="alert alert-error">
+                    <span>{{ errorMessage() }}</span>
                   </div>
-                </div>
-              </section>
-
-              @if (errorMessage()) {
-                <div class="alert alert-error">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    class="stroke-current shrink-0 h-6 w-6"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                  </svg>
-                  <span>{{ errorMessage() }}</span>
-                </div>
-              }
+                }
+              </div>
+            </form>
+          } @else if (authorResource.value(); as a) {
+            <div class="card bg-base-100 shadow-sm border border-base-300">
+              <div class="card-body">
+                <p class="text-xl leading-relaxed text-base-content/80 italic">
+                  {{ a.bio || 'No biography available for this author.' }}
+                </p>
+              </div>
             </div>
-          </form>
+          }
         </div>
 
         <!-- Sidebar / Meta Info -->
@@ -125,16 +136,13 @@
               </h3>
 
               <div class="space-y-4">
-                @if (isEditing()) {
+                @if (!isNew() && authorResource.value(); as a) {
                   <div class="flex flex-col">
                     <span class="text-xs font-semibold text-base-content/40 text-nowrap"
                       >JOINED ON</span
                     >
                     <span class="font-medium text-sm mt-1">
-                      {{
-                        $safeNavigationMigration(authorResource.value()?.createdAt)
-                          | date: 'longDate'
-                      }}
+                      {{ a.createdAt | date: 'longDate' }}
                     </span>
                   </div>
 

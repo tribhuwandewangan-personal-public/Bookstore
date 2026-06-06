@@ -29,7 +29,9 @@ export class CategoryDetailComponent {
   // route parameter bound via withComponentInputBinding()
   readonly id = input<string>();
 
-  readonly isEditing = computed(() => !!this.id() && this.id() !== 'new');
+  readonly isNew = computed(() => this.id() === 'new');
+  readonly isEditing = signal(false);
+  readonly showForm = computed(() => this.isNew() || this.isEditing());
 
   // httpResource — fetches automatically when id changes and is not 'new'
   readonly categoryResource = httpResource<Category>(() => {
@@ -59,8 +61,14 @@ export class CategoryDetailComponent {
           name: data.name,
           description: data.description,
         });
+      } else if (this.isNew()) {
+        this.categoryModel.set({ name: '', description: '' });
       }
     });
+  }
+
+  toggleEdit() {
+    this.isEditing.update((v) => !v);
   }
 
   // error helpers

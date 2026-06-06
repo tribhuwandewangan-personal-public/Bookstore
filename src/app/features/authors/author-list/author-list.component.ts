@@ -16,29 +16,30 @@ export class AuthorListComponent {
   private readonly router = inject(Router);
   private readonly grid = viewChild.required(AgGridTableComponent);
 
-  readonly columnDefs: ColDef[] = [
+  readonly columnDefs: any[] = [
     { field: 'id', headerName: 'ID', maxWidth: 80 },
-    { field: 'name', headerName: 'Name', flex: 2 },
+    {
+      field: 'name',
+      headerName: 'Name',
+      flex: 2,
+      filterConfig: { type: 'text', field: 'name', label: 'Name' },
+    },
     { field: 'bio', headerName: 'Bio', flex: 3 },
     {
       field: 'createdAt',
       headerName: 'Created',
-      valueFormatter: (p) => (p.value ? new Date(p.value).toLocaleDateString() : ''),
+      valueFormatter: (p: any) => (p.value ? new Date(p.value).toLocaleDateString() : ''),
     },
     {
       headerName: 'Actions',
       sortable: false,
       filter: false,
-      maxWidth: 160,
+      maxWidth: 100,
       cellRenderer: (p: any) => `
         <div class="flex gap-1 items-center h-full">
           <button class="btn btn-xs btn-ghost"
-            onclick="window.editAuthor(${p.data?.id})">
-            ✏️ Edit
-          </button>
-          <button class="btn btn-xs btn-error btn-ghost"
-            onclick="window.deleteAuthor(${p.data?.id})">
-            🗑️
+            onclick="window.viewAuthor(${p.data?.id})">
+            👁️ View
           </button>
         </div>
       `,
@@ -46,18 +47,8 @@ export class AuthorListComponent {
   ];
 
   ngOnInit() {
-    (window as any).editAuthor = (id: number) => {
+    (window as any).viewAuthor = (id: number) => {
       this.router.navigate(['/authors', id]);
-    };
-
-    (window as any).deleteAuthor = async (id: number) => {
-      if (!confirm('Delete this author?')) return;
-      try {
-        await firstValueFrom(this.apiService.delete('authors', id));
-        this.grid().refresh();
-      } catch {
-        alert('Failed to delete author');
-      }
     };
   }
 
