@@ -18,7 +18,6 @@ npm run schematics:feature -- --name="publisher" --plural="publishers"
 ### Options
 - `--name`: (Required) The singular name of the feature (e.g., `book`).
 - `--plural`: (Optional) The plural name of the feature (defaults to `{name}s`).
-- `--dry-run`: (Optional) Preview the changes without writing any files.
 
 ---
 
@@ -32,6 +31,7 @@ This will:
 1.  Compile the schematic source code.
 2.  Generate `src/app/features/publisher/publisher-list/`
 3.  Generate `src/app/features/publisher/publisher-detail/` (with Side Tiles)
+4.  **Files are written directly to disk.**
 
 ### Step 2: Create the Model
 Create `src/app/core/models/publisher.model.ts`:

@@ -1,6 +1,6 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { httpResource } from '@angular/common/http';
 import { ConfigService } from '../../../core/services/config.service';
 import { Order } from '../../../core/models/order.model';
@@ -8,7 +8,7 @@ import { Order } from '../../../core/models/order.model';
 @Component({
   selector: 'app-order-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule],
   templateUrl: './order-detail.component.html',
 })
 export class OrderDetailComponent {

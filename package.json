@@ -8,7 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "schematics:build": "powershell -Command \"Remove-Item -Path 'tools/schematics/dist' -Recurse -Force -ErrorAction SilentlyContinue\" && tsc -p tools/schematics/tsconfig.json && copy tools\\schematics\\src\\collection.json tools\\schematics\\dist\\ && copy tools\\schematics\\src\\feature\\schema.json tools\\schematics\\dist\\feature\\ && xcopy /E /I tools\\schematics\\src\\feature\\files tools\\schematics\\dist\\feature\\files",
-    "schematics:feature": "npm run schematics:build && schematics ./tools/schematics/dist/collection.json:feature"
+    "schematics:feature": "npm run schematics:build && schematics ./tools/schematics/dist/collection.json:feature --no-dry-run --no-debug"
   },
   "private": true,
   "packageManager": "npm@10.9.8",
